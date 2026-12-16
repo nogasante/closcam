@@ -12,7 +12,7 @@ import { recordFirstTry, useProgress } from "@/lib/storage";
 import type { Scenario } from "@/lib/types";
 import { ConsoleFrame, LeaveLink, type FlagEntry } from "@/components/console/ConsoleFrame";
 import { StatusBar } from "@/components/phone/StatusBar";
-import { ArrowRight, CheckCheck, ChevronLeft, Info, Phone, ShieldAlert, ShieldCheck, Video } from "lucide-react";
+import { ArrowRight, CheckCheck, ChevronLeft, Info, Pause, Phone, ShieldAlert, ShieldCheck, Video } from "lucide-react";
 
 function money(value: number): string {
   return `GHS ${value.toFixed(2)}`;
@@ -57,6 +57,7 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const [smsOpen, setSmsOpen] = useState(false);
   const [headsUp, setHeadsUp] = useState(false);
+  const [waited, setWaited] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const hideTimer = useRef(0);
 
@@ -133,12 +134,12 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
   }, [shown, trail.length, phase, playingSite, reduce]);
 
   useEffect(() => {
-    if (phase === "debrief" || reduce) return;
+    if (phase === "debrief" || reduce || waited) return;
     const timer = window.setInterval(() => {
       setSeconds((value) => (value > 0 ? value - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [phase, reduce]);
+  }, [phase, reduce, waited]);
 
   const ordered = useMemo(
     () =>
@@ -213,14 +214,15 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
   return (
     <ConsoleFrame
       phoneMode={immersive}
-      kicker={`Room ${scenario.number} of 10`}
+      kicker={`Drill ${scenario.number} of 10`}
+      waited={waited}
       title={scenario.title}
       brief={room.brief}
       objective={room.objective}
       pressureLabel={room.pressure}
       pressureLeft={(seconds / 45) * 100}
       flags={flags}
-      progress={`${cleared} of 10 rooms have a first answer. This room ${progress.results[room.id] ? "is recorded" : "is open"}.`}
+      progress={`${cleared} of 10 drills have a first answer. ${progress.results[room.id] ? "This one is already on your score, so this run is practice." : "Your first answer here goes on your score."}`}
       action={<LeaveLink />}
     >
       <div className={`device flex flex-col ${immersive ? "min-h-dvh lg:min-h-[680px]" : "min-h-[calc(100dvh-132px)]"} ${hit ? "ring-2 ring-danger" : ""} ${shake ? "shake" : ""}`}>
@@ -230,7 +232,7 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
             Simulation
           </p>
           <header className="relative z-10 flex items-center gap-1 bg-[#1a242c] px-1 py-1.5 text-[#f7f4ee]">
-            <Link href="/train" className="inline-flex h-11 w-10 items-center justify-center" aria-label="Back to all drills">
+            <Link href="/#drills" className="inline-flex h-11 w-10 items-center justify-center" aria-label="Back to all drills">
               <ChevronLeft size={26} />
             </Link>
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#c4a574] text-sm font-extrabold text-[#1a1408]">
@@ -351,6 +353,32 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               >
+                {waited ? (
+                  <div className="wait-card text-[14px]" role="status">
+                    <p className="flex items-center gap-2 font-extrabold text-[#ffe27a]">
+                      <Pause size={15} strokeWidth={3} aria-hidden="true" />
+                      Clock stopped. Look before you reply.
+                    </p>
+                    {flags.length > 0 ? (
+                      <ul className="mt-2 grid gap-1">
+                        {flags.slice(-3).map((flag) => (
+                          <li key={flag.detail} className="flex gap-2">
+                            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffe27a]" aria-hidden="true" />
+                            {flag.detail}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1">Who is asking, what do they want from you, and can you check it another way?</p>
+                    )}
+                  </div>
+                ) : (
+                  <button type="button" className="wait-btn" onClick={() => setWaited(true)}>
+                    <Pause size={16} strokeWidth={3} aria-hidden="true" />
+                    Wait first
+                    <span className="mono text-[13px] font-medium">{seconds}s left</span>
+                  </button>
+                )}
                 {ordered.map((item) => (
                   <button key={item.id} type="button" className="reply-choice" onClick={() => choose(item.id)}>
                     {item.text}
@@ -378,10 +406,11 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
                 firstTry={firstTry}
                 safeMove={room.options.find((item) => item.correct)?.label ?? ""}
                 nextId={nextId}
+                waited={waited}
               />
             ) : null}
             {phase === "follow" && !playingSite ? (
-              <p className="text-[13px] text-muted">Watch what happens next.</p>
+              <p className="px-1 py-1 text-[13px] text-muted">Watch what happens next.</p>
             ) : null}
           </div>
         </div>
@@ -478,65 +507,75 @@ function Debrief({
   firstTry,
   safeMove,
   nextId,
+  waited,
 }: {
   scenario: Scenario;
   correct: boolean;
   firstTry: boolean | null;
   safeMove: string;
   nextId: string | null;
+  waited: boolean;
 }) {
   const reduce = useReducedMotion();
   const replay = firstTry !== null && firstTry !== correct;
   return (
     <motion.div
-      className="lift grid max-h-[62dvh] gap-3 overflow-y-auto px-4 py-4"
-      initial={reduce ? false : { opacity: 0, y: 24 }}
+      className="sheet-light max-h-[64dvh] overflow-y-auto rounded-[22px] border-2 border-black bg-card"
+      initial={reduce ? false : { opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 380, damping: 34 }}
       role="status"
     >
-      <p className={`flex items-center gap-2 text-xl font-extrabold ${correct ? "text-safe" : "text-danger"}`}>
-        {correct ? <ShieldCheck size={22} aria-hidden="true" /> : <ShieldAlert size={22} aria-hidden="true" />}
-        {correct ? "You stayed safe" : "You got caught"}
-      </p>
-      {!correct && safeMove ? (
-        <p className="rounded-xl bg-[rgba(61,206,124,0.12)] px-3 py-2 text-[15px]">
-          <span className="block text-xs font-bold tracking-wide text-safe uppercase">The safe move</span>
-          {safeMove}
-        </p>
-      ) : null}
-      <p className="text-[15px]">{scenario.lesson}</p>
-      <div>
-        <p className="text-xs font-bold tracking-wide text-muted uppercase">Warning signs in this one</p>
-        <ul className="mt-2 grid gap-2">
-          {scenario.redFlags.slice(0, 3).map((flag) => (
-            <li key={flag} className="flex items-start gap-2 text-[14px]">
-              <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-danger" aria-hidden="true" />
-              {flag}
-            </li>
-          ))}
-        </ul>
+      <div className={`flex items-center gap-3 px-4 py-3 text-white ${correct ? "bg-safe" : "bg-danger"}`}>
+        {correct ? <ShieldCheck size={26} aria-hidden="true" /> : <ShieldAlert size={26} aria-hidden="true" />}
+        <p className="display text-[22px] leading-tight font-extrabold">{correct ? "You stayed safe." : "You got caught."}</p>
       </div>
-      {replay ? (
-        <p className="text-[13px] text-muted">
-          This was a replay. Your first answer ({firstTry ? "stayed safe" : "got caught"}) is the one on your score.
-        </p>
-      ) : null}
-      <div className="grid gap-2">
-        {nextId ? (
-          <Link href={`/drills/${nextId}`} className="btn btn-primary">
-            Next drill
-            <ArrowRight size={18} aria-hidden="true" />
+      <div className="grid gap-4 px-4 py-4">
+        {waited ? (
+          <p className="sticker w-fit">
+            <Pause size={13} strokeWidth={3} aria-hidden="true" />
+            You waited first
+          </p>
+        ) : null}
+        {!correct && safeMove ? (
+          <div className="rounded-xl border-2 border-safe bg-safe-wash px-3 py-2">
+            <p className="eyebrow text-safe">The safe move</p>
+            <p className="mt-1 text-[15px] font-semibold">{safeMove}</p>
+          </div>
+        ) : null}
+        <p className="text-[16px] leading-relaxed">{scenario.lesson}</p>
+        <div>
+          <p className="eyebrow">Warning signs in this one</p>
+          <ul className="mt-2 grid gap-2">
+            {scenario.redFlags.slice(0, 3).map((flag) => (
+              <li key={flag} className="flex items-start gap-2 text-[15px]">
+                <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-danger" aria-hidden="true" />
+                <span className="marker-soft">{flag}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {replay ? (
+          <p className="text-[13px] text-muted">
+            This was a replay. Your first answer ({firstTry ? "stayed safe" : "got caught"}) is the one on your score.
+          </p>
+        ) : null}
+        <div className="grid gap-3 pt-1">
+          {nextId ? (
+            <Link href={`/drills/${nextId}`} className="btn btn-primary">
+              Next drill
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link href="/score" className="btn btn-primary">
+              See your results
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          )}
+          <Link href="/#drills" className="inline-flex min-h-11 items-center justify-center text-sm font-bold underline">
+            All drills
           </Link>
-        ) : (
-          <Link href="/score" className="btn btn-primary">
-            See your results
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        )}
-        <Link href="/train" className="inline-flex min-h-11 items-center justify-center text-sm font-bold text-muted">
-          Back to all drills
-        </Link>
+        </div>
       </div>
     </motion.div>
   );

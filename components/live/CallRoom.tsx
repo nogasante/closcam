@@ -174,7 +174,7 @@ export function CallRoom() {
     <ConsoleFrame
       phoneMode
       kicker="Live call"
-      title="Route A. A security call"
+      title="The security call"
       brief="Someone claiming to be PulseLink security says they sent a code to protect your account. The text is in Chinese because the registration was started on a phone set to Chinese. The code is a WhatsApp registration code. Route B is a friend's chat asking you to send that same kind of code."
       objective="Hang up, or refuse. Do not read a code to a caller."
       pressureLabel="They want the code on this call"
@@ -189,7 +189,7 @@ export function CallRoom() {
             key={item.id}
             type="button"
             disabled={active || ringing}
-            className={`hw-key min-h-11 px-3 text-[13px] font-bold ${persona === item.id ? "text-green" : "text-muted"}`}
+            className={`tab-link ${persona === item.id ? "is-on" : ""}`}
             onClick={() => setPersona(item.id)}
           >
             {item.label}
@@ -296,7 +296,7 @@ function Initials({ label }: { label: string }) {
   return (
     <span className="relative mx-auto flex h-24 w-24 items-center justify-center">
       <span className="ring-pulse absolute inset-0 rounded-full bg-white/20" />
-      <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#f0b429] text-2xl font-extrabold text-[#1a1408]">
+      <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#3a55f0] text-2xl font-extrabold text-white">
         {label.slice(0, 1)}
       </span>
     </span>

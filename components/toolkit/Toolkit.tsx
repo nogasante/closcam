@@ -61,8 +61,9 @@ export function Toolkit() {
 
   return (
     <PageShell>
-      <h1 className="text-3xl font-extrabold tracking-tight">Toolkit</h1>
-      <p className="mt-2 text-muted">For the real world, after the drills.</p>
+      <p className="eyebrow pt-2">Toolkit</p>
+      <h1 className="mt-2 text-[40px] leading-none">For the real thing.</h1>
+      <p className="mt-3 text-lg text-muted">Check a message you got, keep the six rules and know who to call.</p>
       <nav className="tab-bar -mx-3 mt-3 px-3" aria-label="Toolkit sections">
         {TABS.map((tab) => (
           <a key={tab.id} href={`#${tab.id}`} className={`tab-link ${active === tab.id ? "is-on" : ""}`}>
@@ -98,7 +99,7 @@ function MessageCheck() {
       </label>
       <textarea
         id="paste"
-        className="mt-3 min-h-36 w-full rounded-2xl border border-line bg-card px-4 py-3 text-[16px]"
+        className="mt-3 min-h-36 w-full rounded-2xl border-2 border-edge bg-card px-4 py-3 text-[16px] shadow-[0_4px_0_var(--edge)]"
         placeholder="Paste the message here"
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -127,7 +128,7 @@ function MessageCheck() {
           aria-live="polite"
         >
           <Verdict level={level} count={count} />
-          <div className="mt-3 rounded-xl bg-paper px-3 py-3 text-[15px]">
+          <div className="mt-3 rounded-xl border-2 border-line bg-paper px-3 py-3 text-[15px]">
             <HighlightedBody text={text} report={report} />
           </div>
           {count > 0 ? (
@@ -162,7 +163,7 @@ function Verdict({ level, count }: { level: "none" | "some" | "many"; count: num
   }
   if (level === "some") {
     return (
-      <p className="flex items-center gap-2 font-extrabold text-green-ink">
+      <p className="flex items-center gap-2 font-extrabold text-[#8a4b00]">
         <ShieldAlert size={20} aria-hidden="true" />
         1 warning sign. Slow down and check.
       </p>

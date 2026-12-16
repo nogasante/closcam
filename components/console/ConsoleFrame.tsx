@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimulationBanner } from "@/components/PageShell";
 
@@ -17,9 +17,9 @@ export function ConsoleFrame({
   pressureLeft,
   flags,
   progress,
-  action,
   children,
   phoneMode = false,
+  waited = false,
 }: {
   kicker: string;
   title: string;
@@ -32,54 +32,67 @@ export function ConsoleFrame({
   action?: React.ReactNode;
   children: React.ReactNode;
   phoneMode?: boolean;
+  waited?: boolean;
 }) {
   const reduce = useReducedMotion();
   const seconds = Math.max(0, Math.round((pressureLeft / 100) * 45));
   const panel = (
-    <div className="grid gap-8">
-      <div>
-        <p className="text-sm text-muted">{kicker}</p>
-        <h1 className="mt-1 text-[28px] leading-tight font-extrabold">{title}</h1>
+    <div className="grid gap-5">
+      <div className="lift px-6 py-6">
+        <p className="eyebrow">{kicker}</p>
+        <h1 className="mt-2 text-[34px] leading-[1.05]">{title}</h1>
         <p className="mt-4 text-[16px] leading-relaxed text-muted">{brief}</p>
-        <p className="mt-4 text-[16px]">{objective}</p>
-        <div className="mt-6 flex items-center gap-3">
-          <div className="hw-track flex-1" aria-label={pressureLabel}>
-            <span className="hw-fill block" style={{ width: `${Math.max(0, Math.min(100, pressureLeft))}%` }} />
+        <p className="mt-4 rounded-xl border-2 border-edge bg-paper px-4 py-3 text-[16px] font-semibold">{objective}</p>
+        <div className="mt-6">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-bold">{waited ? "You stopped the clock" : "The scammer's clock"}</span>
+            <span className="mono">{waited ? "paused" : `${seconds}s`}</span>
           </div>
-          <p className="mono text-sm">{seconds}s</p>
+          <div className="hw-track mt-2" aria-label={pressureLabel}>
+            <span
+              className={`block h-full ${waited ? "bg-sun" : "bg-pop"}`}
+              style={{ width: `${Math.max(0, Math.min(100, pressureLeft))}%`, transition: "width 1s linear" }}
+            />
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            {waited ? "Good. Real scammers count on you not doing that." : "Press Wait first on the phone to stop it."}
+          </p>
         </div>
       </div>
-      {flags.length > 0 ? (
-        <ul className="grid gap-3">
-          {flags.map((flag, index) => (
-            <motion.li
-              key={`${flag.label}-${index}`}
-              className="flex items-start gap-2 text-sm"
-              initial={reduce ? false : { opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.25 }}
-            >
-              <Check size={16} className="mt-0.5 shrink-0 text-safe" aria-hidden="true" />
-              <span>{flag.detail}</span>
-            </motion.li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted">Flags appear here as the room plays.</p>
-      )}
-      <p className="text-sm text-muted">{progress}</p>
+      <div className="lift-soft px-6 py-5">
+        <p className="eyebrow">Warning signs so far</p>
+        {flags.length > 0 ? (
+          <ul className="mt-3 grid gap-2.5">
+            {flags.map((flag, index) => (
+              <motion.li
+                key={`${flag.label}-${index}`}
+                className="flex items-start gap-2 text-[15px]"
+                initial={reduce ? false : { opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.25 }}
+              >
+                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
+                <span>{flag.detail}</span>
+              </motion.li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted">They show up here as the scam plays out.</p>
+        )}
+      </div>
+      <p className="px-1 text-sm text-muted">{progress}</p>
     </div>
   );
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className={phoneMode ? "hidden" : "nav-frost"}>
-        <SiteHeader action={action} />
+      <div className={phoneMode ? "hidden lg:block" : ""}>
+        <SiteHeader />
         <SimulationBanner />
       </div>
-      <div className="mx-auto grid w-full max-w-[1120px] flex-1 gap-6 px-0 py-0 lg:grid-cols-[minmax(0,420px)_minmax(300px,1fr)] lg:gap-10 lg:px-8 lg:py-8">
-        <div className="min-w-0 lg:pt-2">{children}</div>
-        <aside className="hidden px-1 lg:block">{panel}</aside>
+      <div className="mx-auto grid w-full max-w-[1120px] flex-1 gap-6 px-0 py-0 lg:grid-cols-[minmax(0,420px)_minmax(300px,1fr)] lg:gap-12 lg:px-8 lg:py-10">
+        <div className="min-w-0">{children}</div>
+        <aside className="hidden lg:block">{panel}</aside>
       </div>
     </div>
   );
@@ -106,7 +119,7 @@ export function MobileBrief({
 
 export function LeaveLink() {
   return (
-    <Link href="/train" className="inline-flex min-h-11 items-center text-[13px] font-medium">
+    <Link href="/#drills" className="btn btn-secondary">
       All drills
     </Link>
   );

@@ -28,7 +28,7 @@ export function HeroPhone() {
   const stamped = reduce || step === 4;
 
   return (
-    <div className="device device-hero">
+    <div className="device-hero">
       <div className="device-screen chat-wall">
         <StatusBar />
         <div className="border-b border-white/10 px-3 py-2">

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SimulationBanner } from "@/components/PageShell";
 import { useState } from "react";
 import { StatusBar } from "@/components/phone/StatusBar";
 import { recordProtect, recordProtectStep, useProtectSteps } from "@/lib/storage";
@@ -60,12 +62,16 @@ export function ProtectDrill() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#1a1d21]">
-      <div className="device mx-auto flex min-h-dvh flex-col lg:min-h-[720px] lg:py-6">
+    <div className="min-h-dvh bg-paper">
+      <div className="hidden lg:block">
+        <SiteHeader />
+        <SimulationBanner />
+      </div>
+      <div className="device mx-auto flex min-h-dvh flex-col lg:my-10 lg:min-h-[720px]">
         <div className="device-screen flex min-h-0 flex-1 flex-col bg-[#0c1116] text-[#f7f4ee]">
           <StatusBar />
           <header className="flex items-center gap-2 bg-[#1a242c] px-2 py-2">
-            <Link href="/train" className="inline-flex min-h-11 items-center px-2 text-sm" aria-label="Back to rooms">
+            <Link href="/#drills" className="inline-flex min-h-11 items-center px-2 text-sm" aria-label="Back to rooms">
               Back
             </Link>
             <p className="font-extrabold">{done ? "Protection" : step?.title}</p>
@@ -98,8 +104,8 @@ export function ProtectDrill() {
                   </button>
                 </>
               ) : (
-                <div className="lift grid gap-3 px-3 py-3">
-                  <p className="text-lg font-extrabold">{picked ? "Met" : "Missed"}</p>
+                <div className="sheet-light grid gap-3 rounded-[20px] border-2 border-black bg-card px-4 py-4">
+                  <p className={`display text-xl font-extrabold ${picked ? "text-safe" : "text-danger"}`}>{picked ? "Safe choice." : "That one lets them in."}</p>
                   <p>{step.lesson}</p>
                   <button type="button" className="btn btn-primary" onClick={advance}>
                     {index === STEPS.length - 1 ? "See the score" : "Next step"}

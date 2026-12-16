@@ -25,13 +25,12 @@ Open http://localhost:3000 in a phone browser, or in a narrow desktop window. No
 
 ## Screens
 
-- `/` the landing page.
-- `/train` the training path: a one-time safety note, then the ten drills, your rank and two bonus rooms (a live call and a WhatsApp lock-down).
-- `/drills/[id]` a drill. The scam plays out on a fake phone and the debrief opens inside the same screen.
-- `/score` your results.
+- `/` home: the idea in one line ("Scammers rush you. Wait first."), how it works, your progress, the ten drills and two extra rooms (a live call and a WhatsApp lock-down).
+- `/drills/[id]` a drill. The scam plays out on a fake phone while a clock runs down, the way a scammer rushes you. Pressing **Wait first** stops the clock and shows the warning signs spotted so far. After your reply, a verdict sheet slides up with the safe move and the lesson.
+- `/score` your results as a report card, with a button to challenge a friend.
 - `/toolkit` a message checker that runs only in the browser, six rules, tap-to-call report lines and sources.
 
-Old addresses (`/hub`, `/drills`, `/tools`, `/checklist`, `/sources`, `/disclaimer`, `/feedback/[id]`) redirect to the new screens.
+Old addresses (`/train`, `/hub`, `/drills`, `/tools`, `/checklist`, `/sources`, `/disclaimer`, `/feedback/[id]`) redirect to the new screens.
 
 A production build:
 
@@ -61,10 +60,10 @@ See `.env.example` for the variable names.
 - Tailwind CSS 4
 - Framer Motion, MIT, for message entrance
 - Lucide icons, ISC
-- Nunito and Source Sans 3, SIL Open Font License 1.1, via Fontsource
-- IBM Plex Mono, SIL Open Font License 1.1, via Fontsource, for amounts and numbers
+- Bricolage Grotesque (headings) and Figtree (body text), SIL Open Font License 1.1, via Fontsource
+- JetBrains Mono, SIL Open Font License 1.1, via Fontsource, for amounts and numbers
 - Vercel AI SDK, Apache-2.0, and `@ai-sdk/google`, for the optional live-call line
-- Claude Code (Anthropic) and Cursor, as AI coding assistants
+- Grok (xAI) and Claude Code (Anthropic), as AI assistants for writing and reviewing code
 ## Community features (off by default)
 
 The server scam checker (`/check`), community reports (`/report`), the public lookup API (`/api/v1/*`) and free API keys (`/developers`) are kept in the code but switched off. While off, those pages and routes answer 404 and nothing is sent to a server from the Toolkit. To switch them on, set `CLOSCAM_COMMUNITY=on` on the server and rebuild.
@@ -79,7 +78,6 @@ The server scam checker (`/check`), community reports (`/report`), the public lo
 
 Room art, the in-app phone frame, and the chat wallpaper are original and drawn in the app. Low-poly kits were not used after a box scene read as a placeholder.
 
-The landing hero on a wide screen is a rendered loop of the Spline Community scene "iPhone Mockup" by vexus, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). File: https://community.spline.design/file/5209eac0-5eb0-4577-9f00-402a1561c0cf. The app does not load the Spline runtime. The clip is a still camera move of that remixed scene, with the viewer badge cropped out. On a phone, and when motion is reduced or data saving is on, a drawn phone plays instead.
 
 With community features off: no database, no authentication service, no payments SDK, and no analytics SDK. Next.js anonymous framework telemetry is turned off in the npm scripts (`NEXT_TELEMETRY_DISABLED=1`). Drill scripts are static JSON in `data/scenarios.json`. Optional progress is stored only in the browser, under the key `closcam-progress`, and holds drill ids, first-try results, and a timestamp. No name is attached.
 

@@ -13,7 +13,7 @@ export function PageShell({
 }) {
   return (
     <>
-      <div className={banner ? "sticky top-0 z-30" : undefined}>
+      <div className="sticky top-0 z-30">
         <SiteHeader action={action} />
         {banner ? <SimulationBanner /> : null}
       </div>

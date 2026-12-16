@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "CloScam",
     short_name: "CloScam",
     description:
-      "Training simulator for Ghana mobile money scams. No real messages. No personal data.",
+      "Scammers rush you. Practise the pause on ten fake mobile money scams. Nothing real is sent.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f3efe4",
-    theme_color: "#0c6b4d",
+    background_color: "#f5f0e6",
+    theme_color: "#2b45e8",
     lang: "en",
   };
 }

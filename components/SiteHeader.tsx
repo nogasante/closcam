@@ -4,21 +4,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV = [
-  { href: "/train", label: "Train" },
-  { href: "/toolkit", label: "Toolkit" },
+  { href: "/#drills", label: "Drills", match: (path: string) => path.startsWith("/drills") || path === "/score" },
+  { href: "/toolkit", label: "Toolkit", match: (path: string) => path.startsWith("/toolkit") },
 ];
+
+export function Brand() {
+  return (
+    <Link href="/" className="brand" aria-label="CloScam home">
+      <span className="brand-mark" aria-hidden="true" />
+      CloScam
+    </Link>
+  );
+}
 
 export function SiteHeader({ action }: { action?: React.ReactNode }) {
   const path = usePathname() ?? "";
   return (
     <header className="nav-frost">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 lg:px-8">
-        <Link href="/" className="display text-[17px] font-extrabold tracking-tight">
-          CloScam
-        </Link>
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 lg:px-8">
+        <Brand />
         <nav className="flex items-center gap-1" aria-label="Main">
           {NAV.map((item) => {
-            const on = path.startsWith(item.href) || (item.href === "/train" && (path.startsWith("/drills") || path === "/score"));
+            const on = item.match(path);
             return (
               <Link
                 key={item.href}
@@ -30,7 +37,7 @@ export function SiteHeader({ action }: { action?: React.ReactNode }) {
               </Link>
             );
           })}
-          {action ? <span className="ml-2">{action}</span> : null}
+          {action ? <span className="ml-1">{action}</span> : null}
         </nav>
       </div>
     </header>
@@ -39,14 +46,18 @@ export function SiteHeader({ action }: { action?: React.ReactNode }) {
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto flex w-full max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-12 text-sm text-muted lg:px-8">
-      <p>Training only. Not a bank, a network or an authority.</p>
-      <Link href="/toolkit#sources" className="underline">
-        Sources
-      </Link>
-      <Link href="/credits" className="underline">
-        Credits
-      </Link>
+    <footer className="mx-auto mt-auto w-full max-w-6xl px-4 pt-16 pb-10 lg:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-edge pt-6 text-sm">
+        <p className="font-semibold">Training only. CloScam is not a bank, a network or an authority.</p>
+        <div className="flex gap-5 text-muted">
+          <Link href="/toolkit#sources" className="underline">
+            Sources
+          </Link>
+          <Link href="/credits" className="underline">
+            Credits
+          </Link>
+        </div>
+      </div>
     </footer>
   );
 }
