@@ -2,12 +2,12 @@ import type { Progress } from "./types";
 
 export function bandFor(correct: number): string {
   if (correct <= 4) {
-    return "Keep practising. The checklist will help.";
+    return "Keep practising. The six rules in the Toolkit will help.";
   }
   if (correct <= 7) {
     return "You are spotting many of the tricks. Review the ones you missed.";
   }
-  return "Strong awareness. Revisit the checklist and share the official report lines with family.";
+  return "Strong awareness. Share the report lines in the Toolkit with your family.";
 }
 
 export function summarise(progress: Progress, total: number) {

@@ -4,21 +4,19 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ShieldCheck, MessageCircle, PhoneCall } from "lucide-react";
-import { useConsent } from "@/lib/storage";
 import { SiteFooter } from "@/components/SiteHeader";
 import { CountUp } from "@/components/motion/CountUp";
 import { HeroStage } from "./HeroStage";
 
 const STEPS = [
-  { icon: MessageCircle, title: "The chat", text: "A saved contact asks for money or a code. You answer in the thread." },
-  { icon: PhoneCall, title: "The call", text: "PulseLink security wants the text read back. Decline, or stay on the line." },
-  { icon: ShieldCheck, title: "The lock", text: "Two-step verification, the saved line, then 292 or 18555." },
+  { icon: MessageCircle, title: "Live the scam", text: "Ten drills built from real Ghana alerts. Chats, texts, calls and payment prompts play out on a fake phone." },
+  { icon: PhoneCall, title: "Feel the cost", text: "Pick the wrong reply and watch the training balance drop. Pick the safe one and see why it works." },
+  { icon: ShieldCheck, title: "Keep the rules", text: "Six rules, a message checker and the official report lines: 292 and 18555." },
 ];
 
 export function Landing() {
   const reduce = useReducedMotion();
-  const consent = useConsent();
-  const start = consent ? "/hub" : "/disclaimer";
+  const start = "/train";
   const rise = reduce ? { opacity: 1, y: 0 } : undefined;
   const heroCta = useRef<HTMLAnchorElement>(null);
   const [navCta, setNavCta] = useState(false);
@@ -39,8 +37,8 @@ export function Landing() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 lg:px-8">
           <p className="display text-[17px] font-extrabold">CloScam</p>
           <div className="flex items-center gap-4">
-          <Link href="/tools" className="inline-flex min-h-11 items-center text-sm font-semibold">
-            Tools
+          <Link href="/toolkit" className="nav-link">
+            Toolkit
           </Link>
           <Link
             href={start}
@@ -69,7 +67,7 @@ export function Landing() {
             animate={rise ?? { opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            Nothing real is sent.
+            Practise spotting mobile money scams on a fake phone, before a real one reaches you. Free, about ten minutes, and nothing real is sent.
           </motion.p>
           <motion.div
             className="mt-8"
@@ -92,7 +90,7 @@ export function Landing() {
             <Stat value={187} label="takeover reports" />
           </motion.div>
           <p className="mt-3 text-sm text-[#d5dbe4]">
-            <Link href="/sources" className="underline">
+            <Link href="/toolkit#sources" className="underline">
               Sources for the figures
             </Link>
           </p>

@@ -1,3 +1,4 @@
+import { communityOn, hiddenResponse } from "@/lib/features";
 import { normalizeBusiness, normalizePhone, normalizeUrl } from "@/lib/community/normalize";
 import { lookupSubject, validApiKey } from "@/lib/community/store";
 
@@ -31,10 +32,12 @@ function presentedKey(request: Request): string {
 }
 
 export function OPTIONS() {
+  if (!communityOn()) return hiddenResponse();
   return cors(new Response(null, { status: 204 }));
 }
 
 export async function GET(request: Request) {
+  if (!communityOn()) return hiddenResponse();
   const key = presentedKey(request);
   if (!key || !(await validApiKey(key))) {
     return cors(Response.json({ error: "A free API key is required." }, { status: 401 }));

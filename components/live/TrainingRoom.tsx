@@ -12,7 +12,7 @@ import { recordFirstTry, useProgress } from "@/lib/storage";
 import type { Scenario } from "@/lib/types";
 import { ConsoleFrame, LeaveLink, type FlagEntry } from "@/components/console/ConsoleFrame";
 import { StatusBar } from "@/components/phone/StatusBar";
-import { CheckCheck, ChevronLeft, Info, Phone, Video } from "lucide-react";
+import { ArrowRight, CheckCheck, ChevronLeft, Info, Phone, ShieldAlert, ShieldCheck, Video } from "lucide-react";
 
 function money(value: number): string {
   return `GHS ${value.toFixed(2)}`;
@@ -163,6 +163,7 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
   ]);
 
   const cleared = Object.keys(progress.results).length;
+  const firstTry = progress.results[room.id]?.correct ?? null;
   const site = follow.find((event) => event.kind === "site");
 
   function choose(id: string) {
@@ -229,7 +230,7 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
             Simulation
           </p>
           <header className="relative z-10 flex items-center gap-1 bg-[#1a242c] px-1 py-1.5 text-[#f7f4ee]">
-            <Link href="/hub" className="inline-flex h-11 w-10 items-center justify-center" aria-label="Back to rooms">
+            <Link href="/train" className="inline-flex h-11 w-10 items-center justify-center" aria-label="Back to all drills">
               <ChevronLeft size={26} />
             </Link>
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#c4a574] text-sm font-extrabold text-[#1a1408]">
@@ -371,7 +372,13 @@ function RoomPlay({ room, scenario }: { room: Room; scenario: Scenario }) {
               </motion.div>
             ) : null}
             {phase === "debrief" ? (
-              <Debrief scenario={scenario} correct={option?.correct ?? false} nextId={nextId} />
+              <Debrief
+                scenario={scenario}
+                correct={option?.correct ?? false}
+                firstTry={firstTry}
+                safeMove={room.options.find((item) => item.correct)?.label ?? ""}
+                nextId={nextId}
+              />
             ) : null}
             {phase === "follow" && !playingSite ? (
               <p className="text-[13px] text-muted">Watch what happens next.</p>
@@ -468,39 +475,68 @@ function SiteCard({
 function Debrief({
   scenario,
   correct,
+  firstTry,
+  safeMove,
   nextId,
 }: {
   scenario: Scenario;
   correct: boolean;
+  firstTry: boolean | null;
+  safeMove: string;
   nextId: string | null;
 }) {
   const reduce = useReducedMotion();
+  const replay = firstTry !== null && firstTry !== correct;
   return (
     <motion.div
-      className="lift grid gap-3 px-3 py-3"
-      initial={reduce ? false : { opacity: 0, y: 16 }}
+      className="lift grid max-h-[62dvh] gap-3 overflow-y-auto px-4 py-4"
+      initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduce ? 0 : 0.28 }}
+      transition={{ type: "spring", stiffness: 380, damping: 34 }}
+      role="status"
     >
-      <p className="text-lg font-extrabold">{correct ? "Met" : "Missed"}</p>
-      <p>{scenario.lesson}</p>
-      <ul className="grid gap-2">
-        {scenario.redFlags.slice(0, 3).map((flag) => (
-          <li key={flag} className="border-l border-line pl-3 text-[14px]">
-            {flag}
-          </li>
-        ))}
-      </ul>
+      <p className={`flex items-center gap-2 text-xl font-extrabold ${correct ? "text-safe" : "text-danger"}`}>
+        {correct ? <ShieldCheck size={22} aria-hidden="true" /> : <ShieldAlert size={22} aria-hidden="true" />}
+        {correct ? "You stayed safe" : "You got caught"}
+      </p>
+      {!correct && safeMove ? (
+        <p className="rounded-xl bg-[rgba(61,206,124,0.12)] px-3 py-2 text-[15px]">
+          <span className="block text-xs font-bold tracking-wide text-safe uppercase">The safe move</span>
+          {safeMove}
+        </p>
+      ) : null}
+      <p className="text-[15px]">{scenario.lesson}</p>
+      <div>
+        <p className="text-xs font-bold tracking-wide text-muted uppercase">Warning signs in this one</p>
+        <ul className="mt-2 grid gap-2">
+          {scenario.redFlags.slice(0, 3).map((flag) => (
+            <li key={flag} className="flex items-start gap-2 text-[14px]">
+              <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-danger" aria-hidden="true" />
+              {flag}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {replay ? (
+        <p className="text-[13px] text-muted">
+          This was a replay. Your first answer ({firstTry ? "stayed safe" : "got caught"}) is the one on your score.
+        </p>
+      ) : null}
       <div className="grid gap-2">
         {nextId ? (
           <Link href={`/drills/${nextId}`} className="btn btn-primary">
-            Next room
+            Next drill
+            <ArrowRight size={18} aria-hidden="true" />
           </Link>
         ) : (
           <Link href="/score" className="btn btn-primary">
-            See results
+            See your results
+            <ArrowRight size={18} aria-hidden="true" />
           </Link>
         )}
+        <Link href="/train" className="inline-flex min-h-11 items-center justify-center text-sm font-bold text-muted">
+          Back to all drills
+        </Link>
       </div>
     </motion.div>
   );

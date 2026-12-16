@@ -1,3 +1,4 @@
+import { communityOn, hiddenResponse } from "@/lib/features";
 import { addReport, openDispute, reporterHash } from "@/lib/community/store";
 import { normalizeSubject, stripPersonal, type SubjectType } from "@/lib/community/normalize";
 
@@ -24,6 +25,7 @@ function limited(ip: string): boolean {
 }
 
 export async function POST(request: Request) {
+  if (!communityOn()) return hiddenResponse();
   const ip = clientIp(request);
   if (limited(ip)) {
     return Response.json({ error: "Too many reports. Try again later." }, { status: 429 });

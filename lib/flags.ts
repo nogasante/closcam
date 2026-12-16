@@ -33,6 +33,50 @@ export const FLAG_RULES: FlagRule[] = [
       /\b(PINs?|OTPs?|password|verification codes?|6-digit code|one-time code|whatsapp code|the code)\b/gi,
   },
   {
+    id: "approve",
+    label: "asks you to approve a prompt",
+    detail:
+      "The text asks you to approve, accept or confirm a prompt. A prompt that asks for your PIN sends money out. It never brings money in.",
+    pattern:
+      /\b(approve (the |this )?(prompt|payment|request|transaction)|accept (the |this )?(prompt|request)|confirm (the |this )?prompt|enter your pin to (receive|claim|get))\b/gi,
+  },
+  {
+    id: "pay-first",
+    label: "asks you to pay first",
+    detail:
+      "The text asks for money or a fee before you get anything. Fees to release a prize, a loan, a job or a refund are a common trick.",
+    pattern:
+      /\b(send (the )?money first|pay first|(small |processing |registration |activation |release |delivery |clearance )fee|pay (a |the )?(small )?fee)\b/gi,
+  },
+  {
+    id: "mistake",
+    label: "wrong transfer story",
+    detail:
+      "The text says money reached you by mistake and asks you to send it back. Check your balance in the official menu first. Most of these credits are fake texts.",
+    pattern:
+      /\b(sent (the |some )?money (to you )?by mistake|by mistake|wrong (number|transfer)|send it back|reverse (it|the transfer|the money)|refund (it|me))\b/gi,
+  },
+  {
+    id: "official",
+    label: "claims to be official",
+    detail:
+      "The sender says they are customer care, a security team or an operator. Real staff will not ask for your PIN or code. Call the official line yourself.",
+    pattern:
+      /\b(customer care|customer service|head office|security team|support team|account officer|from (MTN|Telecel|AirtelTigo|PulsePay|PulseLink))\b/gi,
+  },
+  {
+    id: "secret",
+    label: "asks you to keep it secret",
+    detail: "The text asks you not to tell anyone. Scammers want to stop you from checking with family or friends.",
+    pattern: /\b(do not tell|don'?t tell|dont tell|keep (this|it) (secret|between us)|tell no one)\b/gi,
+  },
+  {
+    id: "returns",
+    label: "promises big returns",
+    detail: "The text promises to double or multiply your money, or guarantees a profit. Real investments do not promise this.",
+    pattern: /\b(double your (money|cash)|guaranteed (returns?|profit|income)|\d+% (profit|returns?|interest) (daily|weekly|in)|risk[- ]free)\b/gi,
+  },
+  {
     id: "no-call",
     label: "asks you not to call",
     detail: "The text tells you not to call.",

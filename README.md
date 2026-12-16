@@ -21,7 +21,17 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 in a phone browser, or in a narrow desktop window. The first screen is a short disclaimer. No account, API key, or environment variable is required.
+Open http://localhost:3000 in a phone browser, or in a narrow desktop window. No account, API key, or environment variable is required.
+
+## Screens
+
+- `/` the landing page.
+- `/train` the training path: a one-time safety note, then the ten drills, your rank and two bonus rooms (a live call and a WhatsApp lock-down).
+- `/drills/[id]` a drill. The scam plays out on a fake phone and the debrief opens inside the same screen.
+- `/score` your results.
+- `/toolkit` a message checker that runs only in the browser, six rules, tap-to-call report lines and sources.
+
+Old addresses (`/hub`, `/drills`, `/tools`, `/checklist`, `/sources`, `/disclaimer`, `/feedback/[id]`) redirect to the new screens.
 
 A production build:
 
@@ -39,8 +49,8 @@ Nothing in the app sends an SMS, a chat, a call, or a payment. Do not type a rea
 1. Import this GitHub repository in the Vercel dashboard, or run the Vercel CLI from the repository root.
 2. Framework preset: Next.js. Root directory: the repository root.
 3. Build command: `npm run build`. Output: the Next.js default.
-4. Optional, server only: set `closcam_gemini_api` (the name used on Vercel Preview and Production) or `GEMINI_API_KEY`. Either one turns on Gemini for `/api/call` and `/api/check`. If neither is set, those routes use the Vercel AI Gateway when its own credentials are present, then a local script or rules check. Do not commit a value. The app never sends the key to the browser and does not log it. Do not add an analytics product that identifies people.
-5. Deploy. Progress stays in the browser. The two API routes above are the only server calls.
+4. Optional, server only: set `closcam_gemini_api` (the name used on Vercel Preview and Production) or `GEMINI_API_KEY`. Either one turns on Gemini for the live call at `/api/call`. If neither is set, those routes use the Vercel AI Gateway when its own credentials are present, then a local script or rules check. Do not commit a value. The app never sends the key to the browser and does not log it. Do not add an analytics product that identifies people.
+5. Deploy. Progress stays in the browser. `/api/call` is the only server call while community features are off.
 
 See `.env.example` for the variable names.
 
@@ -53,10 +63,15 @@ See `.env.example` for the variable names.
 - Lucide icons, ISC
 - Nunito and Source Sans 3, SIL Open Font License 1.1, via Fontsource
 - IBM Plex Mono, SIL Open Font License 1.1, via Fontsource, for amounts and numbers
-- Vercel AI SDK, Apache-2.0, and `@ai-sdk/google`, for the optional live-call line and the scam checker
+- Vercel AI SDK, Apache-2.0, and `@ai-sdk/google`, for the optional live-call line
+- Claude Code (Anthropic) and Cursor, as AI coding assistants
+## Community features (off by default)
+
+The server scam checker (`/check`), community reports (`/report`), the public lookup API (`/api/v1/*`) and free API keys (`/developers`) are kept in the code but switched off. While off, those pages and routes answer 404 and nothing is sent to a server from the Toolkit. To switch them on, set `CLOSCAM_COMMUNITY=on` on the server and rebuild.
+
 - Osebow (osebow.com, by Cecil Anglow) is a community fraud database. It has no public API, so CloScam does not scrape it. When a check contains a Ghana number, the page links to osebow.com, osebow.com/report, and osebow.com/business. `lib/check/lists.ts` keeps an empty adapter for an official API later.
 - CloScam community reports live at `/report`. A number is flagged only after 3 different reporters. Evidence is not published and does not flag an entry by itself. The model never writes a report. The server calls Supabase with `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` only. There is no service role key. Set `COMMUNITY_REPORTER_SALT` in production. Without those variables, reports stay in `.data/community-flags.json` on that machine. Apply `supabase/migrations/20261127_community_flags.sql` before the hosted checker can persist.
-- Public read API: `GET /api/v1/lookup?type=phone|url|business&q=`. Free keys are created at `/developers`. Spec: `/api/v1/openapi.json`. The checker, report form, and API sit behind Tools, not the training header on a phone.
+- Public read API: `GET /api/v1/lookup?type=phone|url|business&q=`. Free keys are created at `/developers`. Spec: `/api/v1/openapi.json`.
 - ESLint 9, with eslint-config-next
 - Node.js
 - Vercel, for the public deploy
@@ -66,11 +81,11 @@ Room art, the in-app phone frame, and the chat wallpaper are original and drawn 
 
 The landing hero on a wide screen is a rendered loop of the Spline Community scene "iPhone Mockup" by vexus, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). File: https://community.spline.design/file/5209eac0-5eb0-4577-9f00-402a1561c0cf. The app does not load the Spline runtime. The clip is a still camera move of that remixed scene, with the viewer badge cropped out. On a phone, and when motion is reduced or data saving is on, a drawn phone plays instead.
 
-No database, no authentication service, no payments SDK, and no analytics SDK. Next.js anonymous framework telemetry is turned off in the npm scripts (`NEXT_TELEMETRY_DISABLED=1`). Drill scripts are static JSON in `data/scenarios.json`. Optional progress is stored only in the browser, under the key `closcam-progress`, and holds drill ids, first-try results, and a timestamp. No name is attached.
+With community features off: no database, no authentication service, no payments SDK, and no analytics SDK. Next.js anonymous framework telemetry is turned off in the npm scripts (`NEXT_TELEMETRY_DISABLED=1`). Drill scripts are static JSON in `data/scenarios.json`. Optional progress is stored only in the browser, under the key `closcam-progress`, and holds drill ids, first-try results, and a timestamp. No name is attached.
 
 ## Privacy
 
-CloScam does not collect personal data. It does not ask for a name, phone number, PIN, OTP, WhatsApp code, or contacts. Pasted text in the practice tool stays in memory for that moment and is never stored or sent. Completing the drills does not guarantee safety.
+CloScam does not collect personal data. It does not ask for a name, phone number, PIN, OTP, WhatsApp code, or contacts. Text pasted into the Toolkit checker is read in the browser only and is never stored or sent. In the live call, what you type is sent to the server, with numbers removed, to write the caller's next line. Completing the drills does not guarantee safety.
 
 ## Docs
 

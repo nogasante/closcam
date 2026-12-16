@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Style studies",
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
 };
 
 export default function StylesPage() {
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className="bg-[#070b12] text-white">
       <p className="px-6 py-8 text-sm text-white/50">

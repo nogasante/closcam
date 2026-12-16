@@ -106,8 +106,8 @@ export function MobileBrief({
 
 export function LeaveLink() {
   return (
-    <Link href="/hub" className="inline-flex min-h-11 items-center text-[13px] font-medium">
-      Leave
+    <Link href="/train" className="inline-flex min-h-11 items-center text-[13px] font-medium">
+      All drills
     </Link>
   );
 }

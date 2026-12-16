@@ -6,7 +6,7 @@ Version: 1.0
 Date: 27 November 2026
 Deadline to submit: 26 December 2026, 10:00 pm Africa/Accra (GenHacks closes 26 December 2026, 5:00 pm Eastern)
 Hackathon: GenHacks, https://genhacks-open.devpost.com/
-Track to request: AI, Agentic Systems, Cybersecurity, and Dev Tools. Fallback: Open. Email organisers at projectdextera@gmail.com if the track is not yet confirmed.
+Track: Open. The organisers confirmed on 28 November 2026 that the Open Track fits CloScam.
 Product name: CloScam
 Tagline: CloScam: shut scammers out before they get in.
 
@@ -84,7 +84,7 @@ To make the fit clearer:
 - Word the Devpost page as a cybersecurity training tool that helps people resist social-engineering attacks on mobile money and payment apps.
 - Ship an MVP rule-based red-flag highlighter (urgency words, requests for a PIN or code, unofficial sender numbers, "do not call", payment links). This is a tool, not an AI guess.
 - Optional stretch only: an in-app, clearly labelled AI roleplay that never stores chats. Do not make this the core. It adds privacy risk and demo error risk.
-- Email projectdextera@gmail.com and ask them to confirm the cybersecurity track. If they say no, submit to Open.
+- Done: the organisers confirmed the Open Track on 28 November 2026.
 
 Judging, 25 percent each:
 
@@ -410,7 +410,7 @@ Hackathon:
 - A working public deploy and public repo before the deadline.
 - A 3-minute video that shows three complete drills, including the fake payment page.
 - Sources and tools listed on Devpost.
-- A clear track choice (cybersecurity, or Open if told to move).
+- Track: Open.
 
 Product (optional, still without personal data):
 - A first-time user can finish one drill in under two minutes.
@@ -423,7 +423,7 @@ Do not track individuals. If you measure anything after the hackathon, use only 
 
 ## 16. Risks and how to avoid them
 
-- Track fit is borderline: email the organisers, ship the red-flag tool, keep Open as fallback.
+- Track: Open, confirmed by the organisers.
 - Trademark confusion: fictional brands and a hard banner.
 - Looking like a generic quiz: lead the demo with the payment page and the hijacked chat.
 - Teaching scams: defender-only, watermarked text.
@@ -467,8 +467,8 @@ Week 4 (18 to 26 December):
 - [ ] Project started after the official start, in a new repo
 - [ ] Project name: CloScam
 - [ ] Tagline and one-line pitch from this PRD
-- [ ] Track: AI, Agentic Systems, Cybersecurity, and Dev Tools (or Open if organisers say so)
-- [ ] Organisers emailed at projectdextera@gmail.com about the track, if not already confirmed
+- [ ] Track: Open
+- [x] Track confirmed with the organisers (Open, 28 November 2026)
 - [ ] What it does, how it was built, and every tool and library listed
 - [ ] Public GitHub (or similar) link
 - [ ] Live demo URL (Vercel)

@@ -9,7 +9,7 @@ import { getScenarios } from "@/lib/scenarios";
 import { clearProgress, useProgress, useProtectSteps } from "@/lib/storage";
 import { CountUp } from "./motion/CountUp";
 import { PageShell } from "./PageShell";
-import { QuietFooter } from "./ReportStrip";
+import { SiteFooter } from "./SiteHeader";
 
 export function ScoreView({ total }: { total: number }) {
   const reduce = useReducedMotion();
@@ -23,7 +23,7 @@ export function ScoreView({ total }: { total: number }) {
 
   return (
     <PageShell>
-      <h1 className="text-3xl font-extrabold">Results</h1>
+      <h1 className="text-3xl font-extrabold">Your results</h1>
       <div className="mt-4 flex gap-2" aria-label="Stars">
         {[0, 1, 2].map((index) => {
           const on = index < stars;
@@ -42,7 +42,7 @@ export function ScoreView({ total }: { total: number }) {
       <p className="t-display nums mt-4">
         <CountUp to={summary.correct} /> / {summary.total}
       </p>
-      <p className="mt-1 text-sm text-muted">First try</p>
+      <p className="mt-1 text-sm text-muted">Stayed safe on the first try</p>
       {summary.percentage !== null ? (
         <p className="mt-3 text-2xl font-bold">{summary.percentage}%</p>
       ) : (
@@ -51,7 +51,7 @@ export function ScoreView({ total }: { total: number }) {
         </p>
       )}
       {summary.band ? <p className="mt-4">{summary.band}</p> : null}
-      <p className="nums mt-4 text-sm text-muted">Protection {protectCorrect} / 4</p>
+      <p className="nums mt-4 text-sm text-muted">WhatsApp lock steps right: {protectCorrect} of 4</p>
       <ul className="mt-6 grid gap-4">
         {scenarios.map((scenario, index) => {
           const result = progress.results[scenario.id];
@@ -63,43 +63,57 @@ export function ScoreView({ total }: { total: number }) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: reduce ? 0 : 0.05 * index }}
             >
-              <p className="font-extrabold">
-                {scenario.number}. {scenario.title}
-              </p>
-              <p className="mt-1 text-sm text-muted">
-                {result ? (result.correct ? "Met" : `Missed. ${safe}`) : "Open"}
-              </p>
+              <Link href={`/drills/${scenario.id}`} className="flex items-start gap-3 rounded-2xl px-2 py-2 hover:bg-white/5">
+                <span className={`path-node h-8 w-8 text-sm ${result ? (result.correct ? "is-safe" : "is-caught") : ""}`} aria-hidden="true">
+                  {scenario.number}
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-extrabold">{scenario.title}</span>
+                  <span className={`mt-0.5 block text-sm ${result ? (result.correct ? "text-safe" : "text-danger") : "text-muted"}`}>
+                    {result ? (result.correct ? "Stayed safe" : "Got caught") : "Not tried yet"}
+                  </span>
+                  {result && !result.correct ? (
+                    <span className="mt-0.5 block text-sm text-muted">Safe move: {safe}</span>
+                  ) : null}
+                </span>
+              </Link>
             </motion.li>
           );
         })}
       </ul>
       <div className="mt-6">
-        <Link href="/checklist" className="btn btn-primary">
-          Open checklist
+        <Link href="/toolkit#checklist" className="btn btn-primary">
+          Keep the six rules
         </Link>
-        <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-          <Link href="/drills" className="inline-flex min-h-11 items-center text-muted">
-            Pick a drill
-          </Link>
-          <Link href="/hub" className="inline-flex min-h-11 items-center text-muted">
-            Mission map
-          </Link>
-        </p>
+        <Link href="/train" className="btn btn-secondary mt-2">
+          Back to the drills
+        </Link>
       </div>
       <div className="mt-6">
         {confirmClear ? (
-          <button type="button" className="min-h-11 text-sm text-muted" onClick={() => clearProgress()}>
-            Clear score
-          </button>
+          <span className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-muted">Start again from zero?</span>
+            <button
+              type="button"
+              className="min-h-11 font-bold text-danger"
+              onClick={() => {
+                clearProgress();
+                setConfirmClear(false);
+              }}
+            >
+              Yes, clear my score
+            </button>
+            <button type="button" className="min-h-11 text-muted" onClick={() => setConfirmClear(false)}>
+              Keep it
+            </button>
+          </span>
         ) : (
           <button type="button" className="min-h-11 text-sm text-muted" onClick={() => setConfirmClear(true)}>
             Clear score
           </button>
         )}
       </div>
-      <div className="-mx-4 mt-6">
-        <QuietFooter />
-      </div>
+      <SiteFooter />
     </PageShell>
   );
 }

@@ -1,3 +1,4 @@
+import { communityOn, hiddenResponse } from "@/lib/features";
 const spec = {
   openapi: "3.0.3",
   info: {
@@ -37,5 +38,6 @@ const spec = {
 };
 
 export function GET() {
+  if (!communityOn()) return hiddenResponse();
   return Response.json(spec);
 }
