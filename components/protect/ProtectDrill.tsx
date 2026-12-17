@@ -11,31 +11,31 @@ import { recordProtect, recordProtectStep, useProtectSteps } from "@/lib/storage
 const STEPS = [
   {
     id: "p-pin",
-    title: "Turn on two-step verification",
-    correct: "Set a PIN and add an email. I will not share the PIN.",
-    wrong: "Skip it. A caller can turn it on for me.",
-    lesson: "The PIN and the email stay with you. Nobody else ever needs them.",
+    title: "Add a second lock",
+    correct: "Set a PIN and add my email. I keep the PIN to myself.",
+    wrong: "Skip it. Someone can call and set it for me.",
+    lesson: "Your PIN and email stay with you. Nobody else ever needs them.",
   },
   {
     id: "p-code",
     title: "A friend asks for a code",
-    correct: "Do not send it. I cannot read that text, and I will not forward it.",
+    correct: "Don't send it. That code is for me only.",
     wrong: "Send the code to Ama.",
-    lesson: "A registration code is not for forwarding. Whoever has it can take your account.",
+    lesson: "Whoever gets that code can take your WhatsApp. Never forward it.",
   },
   {
     id: "p-call",
     title: "A friend asks for money",
-    correct: "Call 024 318 2201, the number I already saved.",
+    correct: "Call Ama on 024 318 2201, the number I saved.",
     wrong: "Send the money to 055 111 4488.",
     lesson: "Call the number you already saved, not the one in the chat.",
   },
   {
     id: "p-recover",
-    title: "Your account is taken",
-    correct: "Reinstall, verify my number, warn contacts, and remove linked devices.",
-    wrong: "Pay the number in the chat so they stop.",
-    lesson: "Recover the account in the app and remove devices you do not recognise.",
+    title: "Someone stole your WhatsApp",
+    correct: "Log back in with my number, warn my contacts, and remove other devices.",
+    wrong: "Pay them so they give it back.",
+    lesson: "Get your account back in the app, then remove any device you don't know.",
   },
 ] as const;
 
@@ -69,8 +69,8 @@ export function ProtectDrill() {
     <ConsoleFrame
       kicker="Bonus level"
       title="Lock your WhatsApp"
-      brief="Most account takeovers start with a six-digit code. Four quick steps on a pretend phone show you how to keep yours."
-      objective="Pick the safe move at each step. Keep every code and PIN to yourself."
+      brief="Most stolen WhatsApps start with a 6-digit code. Four quick steps show you how to keep yours safe."
+      objective="Pick the safe move each time. Keep every code and PIN to yourself."
       flags={[]}
       progress={`${correctCount} of ${STEPS.length} steps done safely so far.`}
     >
@@ -126,10 +126,10 @@ export function ProtectDrill() {
                   <Trophy size={30} className="text-[#2b1d00]" aria-hidden="true" />
                 </span>
                 <h1 className="mt-3 text-2xl font-bold">
-                  {correctCount === STEPS.length ? "Your WhatsApp is locked" : `${correctCount} of ${STEPS.length} steps safe`}
+                  {correctCount === STEPS.length ? "Your WhatsApp is locked tight" : `${correctCount} of ${STEPS.length} steps safe`}
                 </h1>
                 <p className="game mt-1 inline-flex items-center gap-1 text-green">
-                  <Zap size={15} className="fill-sun text-sun" aria-hidden="true" />+{BONUS_POINTS} XP bonus
+                  <Zap size={15} className="fill-sun text-sun" aria-hidden="true" />+{BONUS_POINTS} bonus points
                 </p>
                 <ul className="mt-4 grid gap-2 text-left">
                   {STEPS.map((item) => {

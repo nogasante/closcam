@@ -916,3 +916,135 @@ a.level-node:active {
     display: none;
   }
 }
+
+/* Answer buttons: a pressable game key, then a clear right or wrong state. */
+.reply-choice {
+  box-shadow: 0 3px 0 var(--line);
+}
+
+.reply-choice:active {
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.reply-choice.is-right {
+  border-color: var(--safe);
+  background: var(--safe-wash);
+  box-shadow: 0 3px 0 var(--safe);
+}
+
+.reply-choice.is-right .choice-key {
+  background: var(--safe);
+  color: #fff;
+}
+
+.reply-choice.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-wash);
+  box-shadow: 0 3px 0 var(--danger);
+}
+
+.reply-choice.is-wrong .choice-key {
+  background: var(--danger);
+  color: #fff;
+}
+
+.reply-choice.is-dim {
+  opacity: 0.45;
+}
+
+.reply-choice:disabled {
+  cursor: default;
+}
+
+.call-ring {
+  position: relative;
+}
+
+.call-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  animation: ringpulse 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-ring::after {
+    animation: none;
+  }
+}
+
+/* Level list on the home screen: a track of nodes, each with its card. */
+.map-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.map-node.level-node {
+  height: 48px;
+  width: 48px;
+  font-size: 18px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 4px 0 #cfdcd9;
+}
+
+.map-node.level-node.is-open {
+  background: var(--paper);
+  border: 2px solid #d5e1de;
+  box-shadow: none;
+}
+
+.map-node.level-node.is-safe {
+  box-shadow: 0 4px 0 var(--green-ink);
+}
+
+.map-node.level-node.is-caught {
+  box-shadow: 0 4px 0 #b33244;
+}
+
+.map-node.level-node.is-next {
+  height: 48px;
+  width: 48px;
+  box-shadow: 0 4px 0 #c68f00, 0 0 0 6px rgba(245, 179, 1, 0.2);
+}
+
+.map-card {
+  display: flex;
+  min-height: 64px;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  border-radius: 18px;
+  background: var(--paper);
+  padding: 10px 12px;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.map-row:hover .map-card {
+  background: var(--mint-2);
+}
+
+.map-row.is-next .map-card {
+  background: var(--sun-wash);
+  box-shadow: inset 0 0 0 2px rgba(245, 179, 1, 0.55);
+}
+
+.map-track {
+  position: absolute;
+  left: 22px;
+  top: 40px;
+  height: calc(100% - 4px);
+  width: 4px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, #cbd9d6 0 6px, transparent 6px 12px);
+}
+
+.map-track.is-done {
+  background: var(--green);
+}

@@ -117,11 +117,11 @@ export function trophiesFor(input: GameInput, totalLevels: number): Trophy[] {
   const values = Object.values(input.results);
   const cleared = values.filter((result) => result.correct).length;
   return [
-    { id: "first", name: "First level", detail: "Finish any level", earned: values.length > 0 },
-    { id: "calm", name: "Cool head", detail: "Win 3 stars on a level", earned: values.some((result) => starsFor(result) === 3) },
+    { id: "first", name: "First level", detail: "Play any level", earned: values.length > 0 },
+    { id: "calm", name: "Cool head", detail: "Get 3 stars on a level", earned: values.some((result) => starsFor(result) === 3) },
     { id: "five", name: "Halfway safe", detail: "Stay safe in 5 levels", earned: cleared >= 5 },
     { id: "all", name: "Untouchable", detail: `Stay safe in all ${totalLevels} levels`, earned: cleared >= totalLevels },
-    { id: "call", name: "Hung up", detail: "Beat the security call", earned: input.call === true },
+    { id: "call", name: "Hung up", detail: "Hang up on the fake call", earned: input.call === true },
     { id: "lock", name: "Locked in", detail: "Lock your WhatsApp", earned: input.protect },
   ];
 }

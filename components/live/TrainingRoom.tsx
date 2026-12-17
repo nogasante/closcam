@@ -6,6 +6,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
+  BatteryMedium,
+  Check,
   CheckCheck,
   Heart,
   HeartCrack,
@@ -16,14 +18,19 @@ import {
   PhoneOff,
   ShieldAlert,
   ShieldCheck,
+  Signal,
+  Smartphone,
   Square,
   Star,
   Timer,
   Trophy,
   UserRound,
   Volume2,
+  Wifi,
+  X,
   Zap,
 } from "lucide-react";
+import { ChannelIcon } from "@/components/game/ChannelIcon";
 import { CHECKLIST } from "@/lib/checklist";
 import { LEVEL_SECONDS, MAX_HEARTS, pointsFor, starsFor } from "@/lib/game";
 import { CHANNEL_LABELS, getLevel, type Level, type Screen } from "@/lib/levels";
@@ -98,8 +105,8 @@ function OutOfHearts({ scenario, level }: { scenario: Scenario; level: Level }) 
             <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-danger-wash">
               <HeartCrack size={40} className="text-heart" aria-hidden="true" />
             </span>
-            <h1 className="mt-4 text-[28px] leading-tight font-bold">You are out of hearts</h1>
-            <p className="mt-2 text-[17px] text-muted">Read these six rules. Then you get all {MAX_HEARTS} hearts back.</p>
+            <h1 className="mt-4 text-[28px] leading-tight font-bold">Oh no, you’re out of hearts</h1>
+            <p className="mt-2 text-[17px] text-muted">Read these 6 rules and get all {MAX_HEARTS} hearts back.</p>
           </div>
           <ol className="mt-5 grid gap-3">
             {CHECKLIST.map((item, index) => (
@@ -113,7 +120,7 @@ function OutOfHearts({ scenario, level }: { scenario: Scenario; level: Level }) 
           </ol>
           <button type="button" className="btn btn-play mt-5 text-[18px]" onClick={() => recordRefill()}>
             <Heart size={20} className="fill-heart text-heart" aria-hidden="true" />
-            I read them. Give me my hearts
+            Done reading. Give me my hearts
           </button>
         </div>
       </div>
@@ -130,6 +137,7 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
   const [reading, setReading] = useState(false);
   const [shake, setShake] = useState(false);
   const [run, setRun] = useState<{ result: DrillResult; practice: boolean; choiceId: string } | null>(null);
+  const [picked, setPicked] = useState<{ id: string; correct: boolean } | null>(null);
   const sheet = useRef<HTMLDivElement>(null);
 
   const ordered = useMemo(
@@ -143,12 +151,12 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
 
   /* The clock runs while you decide, and waits while the phone reads to you. */
   useEffect(() => {
-    if (run || reading) return;
+    if (run || reading || picked) return;
     const timer = window.setInterval(() => {
       setSeconds((value) => (value > 0 ? value - 1 : 0));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [run, reading]);
+  }, [run, reading, picked]);
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -157,7 +165,7 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
   }, [run]);
 
   function choose(id: string) {
-    if (run) return;
+    if (run || picked) return;
     const chosen = level.choices.find((item) => item.id === id);
     if (!chosen) return;
     stopSpeaking();
@@ -169,11 +177,12 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
       markTone();
     } else {
       lossTone();
-      if (!reduce && navigator.vibrate) navigator.vibrate([18, 40, 18]);
+      if (!reduce && navigator.vibrate) navigator.vibrate([30, 50, 30]);
       setShake(true);
       window.setTimeout(() => setShake(false), 420);
     }
-    setRun({ result, practice, choiceId: id });
+    setPicked({ id, correct: chosen.correct });
+    window.setTimeout(() => setRun({ result, practice, choiceId: id }), reduce ? 0 : 750);
   }
 
   function readAloud() {
@@ -215,22 +224,26 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
             <div className="flex items-center gap-1">
               <CloseLevel />
               <div className="min-w-0 flex-1 px-1">
-                <p className="game text-[12px] tracking-[0.1em] text-muted uppercase">
-                  Level {scenario.number} · {CHANNEL_LABELS[level.channel]}
+                <p className="flex items-center gap-1.5 text-[13px] leading-tight font-semibold text-muted">
+                  <ChannelIcon channel={level.channel} size={18} />
+                  Level {scenario.number} of 10 · {CHANNEL_LABELS[level.channel]}
                 </p>
-                <p className="truncate text-[17px] leading-tight font-semibold">{scenario.title}</p>
+                <p className="mt-0.5 truncate text-[18px] leading-tight font-bold">{scenario.title}</p>
               </div>
-              <span className="pill shadow-none" aria-label={`${state.hearts} of ${MAX_HEARTS} hearts`}>
-                <Heart size={18} className="fill-heart text-heart" aria-hidden="true" />
-                {state.hearts}
-              </span>
-              <span
-                className="pill shadow-none"
-                style={{ color: !run && seconds <= 10 ? "var(--miss)" : undefined }}
-                aria-label={`${run ? run.result.secondsLeft : seconds} seconds left`}
-              >
-                <Timer size={18} aria-hidden="true" />
-                {run ? run.result.secondsLeft : seconds}
+              <span className="pill gap-2 px-3 shadow-none">
+                <span className="inline-flex items-center gap-1" aria-label={`${state.hearts} of ${MAX_HEARTS} hearts`}>
+                  <Heart size={17} className="fill-heart text-heart" aria-hidden="true" />
+                  {state.hearts}
+                </span>
+                <span className="h-4 w-px bg-line" aria-hidden="true" />
+                <span
+                  className="inline-flex items-center gap-1"
+                  style={{ color: !run && seconds <= 10 ? "var(--miss)" : undefined }}
+                  aria-label={`${run ? run.result.secondsLeft : seconds} seconds left`}
+                >
+                  <Timer size={17} aria-hidden="true" />
+                  {run ? run.result.secondsLeft : seconds}
+                </span>
               </span>
             </div>
             <div className="clock-track mx-1 mt-2.5" aria-hidden="true">
@@ -246,7 +259,7 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
 
           {/* The scam, the way it really arrives */}
           <div className={`min-h-0 flex-1 overflow-y-auto ${run ? "hidden" : ""}`}>
-            <ScamScreen screen={level.screen} onPick={choose} />
+            <ScamScreen screen={level.screen} clock={level.clock} onPick={choose} />
           </div>
 
           {/* Answer sheet */}
@@ -260,14 +273,14 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
               <div className="grid gap-2.5">
                 {timeUp ? (
                   <p className="rounded-2xl bg-sun-wash px-3 py-2.5 text-[16px]" role="status">
-                    <span className="font-semibold">Time is up.</span> Scammers rush you on purpose. Take your time now.
+                    <span className="font-semibold">Time’s up!</span> Scammers rush you on purpose. Take your time, then choose.
                   </p>
                 ) : null}
                 {hint ? (
                   <div className="rounded-2xl bg-mint-2 px-3 py-2.5 text-[16px]" role="status">
                     <p className="flex items-center gap-2 font-semibold text-green">
                       <Lightbulb size={18} aria-hidden="true" />
-                      Look out for:
+                      Watch out for:
                     </p>
                     <ul className="mt-1 grid gap-1">
                       {level.signs.map((text) => (
@@ -297,21 +310,36 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
                       type="button"
                       className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-sun-wash px-3 text-[14px] font-semibold text-[#7a5600]"
                       onClick={() => setHint(true)}
-                      aria-label="Help: show the warning signs. You can then win 2 stars at most."
+                      aria-label="Help: show the warning signs. You can win 2 stars at most after this."
                     >
                       <Lightbulb size={18} aria-hidden="true" />
                       Help
                     </button>
                   ) : null}
                 </div>
-                {ordered.map((item, index) => (
-                  <button key={item.id} type="button" className="reply-choice" onClick={() => choose(item.id)}>
-                    <span className="choice-key" aria-hidden="true">
-                      {KEYS[index]}
-                    </span>
-                    <span>{item.text}</span>
-                  </button>
-                ))}
+                {ordered.map((item, index) => {
+                  const mark = picked ? (picked.id === item.id ? (picked.correct ? "is-right" : "is-wrong") : "is-dim") : "";
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`reply-choice ${mark}`}
+                      onClick={() => choose(item.id)}
+                      disabled={Boolean(picked) && picked?.id !== item.id}
+                    >
+                      <span className="choice-key" aria-hidden="true">
+                        {mark === "is-right" ? (
+                          <Check size={20} strokeWidth={3} />
+                        ) : mark === "is-wrong" ? (
+                          <X size={20} strokeWidth={3} />
+                        ) : (
+                          KEYS[index]
+                        )}
+                      </span>
+                      <span>{item.text}</span>
+                    </button>
+                  );
+                })}
               </div>
             ) : (
               <Result
@@ -332,10 +360,49 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
 
 /* ---------- The six kinds of scam screen ---------- */
 
-function ScamScreen({ screen, onPick }: { screen: Screen; onPick: (id: string) => void }) {
+const BAR: Record<Screen["channel"], { bg: string; dark: boolean }> = {
+  whatsapp: { bg: "#075e54", dark: true },
+  sms: { bg: "#f2f6f5", dark: false },
+  call: { bg: "#0e3f43", dark: true },
+  ussd: { bg: "#20292a", dark: true },
+  prompt: { bg: "#2b5d61", dark: true },
+  inperson: { bg: "#f3ede1", dark: false },
+};
+
+/** The top strip of a phone: time, signal, wifi, battery. */
+function PhoneStatus({ clock, channel }: { clock: string; channel: Screen["channel"] }) {
+  const { bg, dark } = BAR[channel];
+  return (
+    <div
+      className={`flex items-center justify-between px-4 pt-1.5 pb-1 text-[13px] font-semibold ${dark ? "text-white" : "text-ink"}`}
+      style={{ background: bg }}
+      aria-hidden="true"
+    >
+      <span className="game">{clock}</span>
+      <span className="flex items-center gap-1.5">
+        <Signal size={14} strokeWidth={2.5} />
+        <Wifi size={14} strokeWidth={2.5} />
+        <BatteryMedium size={18} strokeWidth={2} />
+      </span>
+    </div>
+  );
+}
+
+function ScamScreen({ screen, clock, onPick }: { screen: Screen; clock: string; onPick: (id: string) => void }) {
+  return (
+    <div className="flex min-h-full flex-col">
+      {screen.channel !== "inperson" ? <PhoneStatus clock={clock} channel={screen.channel} /> : null}
+      <div className="flex flex-1 flex-col">
+        <ScamBody screen={screen} clock={clock} onPick={onPick} />
+      </div>
+    </div>
+  );
+}
+
+function ScamBody({ screen, clock, onPick }: { screen: Screen; clock: string; onPick: (id: string) => void }) {
   switch (screen.channel) {
     case "whatsapp":
-      return <WhatsAppScreen screen={screen} />;
+      return <WhatsAppScreen screen={screen} clock={clock} />;
     case "sms":
       return <SmsScreen screen={screen} />;
     case "call":
@@ -362,18 +429,24 @@ function Arrive({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
   );
 }
 
-function WhatsAppScreen({ screen }: { screen: Extract<Screen, { channel: "whatsapp" }> }) {
+function WhatsAppScreen({ screen, clock }: { screen: Extract<Screen, { channel: "whatsapp" }>; clock: string }) {
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="flex items-center gap-3 bg-[#0b6b5c] px-3 py-2.5 text-white">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-[17px] font-bold">
-          {screen.contact.slice(0, 1)}
+    <div className="flex min-h-full flex-1 flex-col">
+      <header className="flex items-center gap-3 bg-[#075e54] px-3 pt-1 pb-2.5 text-white">
+        <span
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[18px] font-bold ${
+            screen.saved ? "bg-[#f5b301] text-[#2b1d00]" : "bg-white/20"
+          }`}
+        >
+          {screen.saved ? screen.contact.slice(0, 1) : <UserRound size={24} aria-hidden="true" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[18px] leading-tight font-semibold">{screen.contact}</span>
+          <span className="block truncate text-[18px] leading-tight font-semibold">
+            {screen.saved ? screen.contact : `~ ${screen.contact}`}
+          </span>
           <span className="block text-[13px] text-white/80">{screen.saved ? "online" : "Not in your contacts"}</span>
         </span>
-        <span className="rounded-md bg-white/15 px-2 py-0.5 text-[12px] font-semibold">WhatsApp</span>
+        <Phone size={20} className="opacity-80" aria-hidden="true" />
       </header>
       <div className="chat-wall flex-1 space-y-2.5 px-3 py-3">
         {screen.notice ? (
@@ -381,12 +454,12 @@ function WhatsAppScreen({ screen }: { screen: Extract<Screen, { channel: "whatsa
             <div className="rounded-2xl bg-card px-3 py-2.5 shadow-[0_8px_24px_rgba(15,82,87,0.18)]">
               <p className="flex items-center gap-2 text-[13px] font-bold text-muted">
                 <MessageSquare size={15} aria-hidden="true" />
-                New text message · {screen.notice.sender}
+                Text from {screen.notice.sender}
               </p>
               <p className="mt-1 text-[17px] leading-snug">{screen.notice.text}</p>
               {screen.notice.translation ? (
                 <p className="mt-1.5 rounded-lg bg-paper px-2 py-1 text-[14px] text-muted">
-                  In English: {screen.notice.translation}
+                  It means: {screen.notice.translation}
                 </p>
               ) : null}
             </div>
@@ -394,9 +467,9 @@ function WhatsAppScreen({ screen }: { screen: Extract<Screen, { channel: "whatsa
         ) : null}
         {screen.status ? (
           <Arrive>
-            <div className="rounded-2xl bg-[#0b6b5c] px-4 py-5 text-center text-white">
-              <p className="text-[12px] font-semibold tracking-wide uppercase opacity-80">Status · {screen.contact}</p>
-              <p className="mt-1 text-[24px] leading-tight font-bold">{screen.status}</p>
+            <div className="rounded-2xl bg-gradient-to-br from-[#7c3aed] to-[#db2777] px-4 py-6 text-center text-white shadow-md">
+              <p className="text-[12px] font-semibold tracking-wide uppercase opacity-85">{screen.contact} posted a status</p>
+              <p className="mt-1.5 text-[22px] leading-tight font-bold">{screen.status}</p>
             </div>
           </Arrive>
         ) : null}
@@ -407,14 +480,14 @@ function WhatsAppScreen({ screen }: { screen: Extract<Screen, { channel: "whatsa
           </p>
         ))}
         {screen.history ? (
-          <p className="mx-auto w-fit rounded-lg bg-card/80 px-2 py-1 text-[12px] text-muted">Today</p>
+          <p className="mx-auto w-fit rounded-lg bg-card/90 px-2.5 py-1 text-[12px] font-semibold text-muted shadow-sm">TODAY</p>
         ) : null}
         {screen.messages.map((line, index) => (
           <Arrive key={line.text} delay={0.25 + index * 0.35}>
             <p className={`bubble text-[17px] ${line.from === "you" ? "bubble-you" : "bubble-them"}`}>
               {line.text}
               <span className="bubble-time mt-1 flex items-center justify-end gap-1 text-[12px]">
-                <span className="game">14:03</span>
+                <span className="game">{clock}</span>
                 {line.from === "you" ? <CheckCheck size={12} aria-hidden="true" /> : null}
               </span>
             </p>
@@ -427,13 +500,13 @@ function WhatsAppScreen({ screen }: { screen: Extract<Screen, { channel: "whatsa
 
 function SmsScreen({ screen }: { screen: Extract<Screen, { channel: "sms" }> }) {
   return (
-    <div className="flex min-h-full flex-col bg-card">
-      <header className="flex flex-col items-center gap-1 border-b border-line bg-paper px-3 py-3">
+    <div className="flex min-h-full flex-1 flex-col bg-card">
+      <header className="flex flex-col items-center gap-1 border-b border-line bg-paper px-3 pt-1 pb-3">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#9aa9a7] text-white">
           <UserRound size={26} aria-hidden="true" />
         </span>
         <span className="text-[18px] font-semibold">{screen.sender}</span>
-        <span className="text-[13px] text-muted">Text message · not a saved contact</span>
+        <span className="text-[13px] text-muted">Text message · Not in your contacts</span>
       </header>
       <div className="flex-1 space-y-3 px-3 py-4">
         {screen.messages.map((line, index) => (
@@ -451,32 +524,34 @@ function SmsScreen({ screen }: { screen: Extract<Screen, { channel: "sms" }> }) 
 
 function CallScreen({ screen, onHangUp }: { screen: Extract<Screen, { channel: "call" }>; onHangUp: () => void }) {
   return (
-    <div className="flex min-h-full flex-col items-center bg-[#0e3f43] px-5 pt-6 pb-5 text-white">
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/15">
-        <Phone size={36} aria-hidden="true" />
-      </span>
-      <p className="mt-3 text-[24px] font-bold">{screen.caller}</p>
-      <p className="game text-[16px] text-white/75">{screen.number}</p>
-      <p className="mt-1 flex items-center gap-1.5 text-[14px] text-mint">
-        <span className="h-2 w-2 rounded-full bg-mint" aria-hidden="true" /> On the call
-      </p>
-      <div className="mt-5 grid w-full gap-2.5">
+    <div className="flex min-h-full flex-1 flex-col items-center bg-gradient-to-b from-[#0e3f43] to-[#082527] px-5 pt-5 pb-5 text-white">
+      <div className="flex w-full items-center gap-4">
+        <span className="call-ring flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/15">
+          <UserRound size={32} aria-hidden="true" />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[22px] leading-tight font-bold">{screen.caller}</span>
+          <span className="game block text-[15px] text-white/75">{screen.number}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-[14px] text-mint">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-mint" aria-hidden="true" /> On the call
+          </span>
+        </span>
+      </div>
+      <div className="mt-4 w-full rounded-2xl bg-white/10 px-4 py-3">
+        <p className="text-[12px] font-semibold tracking-wide text-white/60 uppercase">The caller says</p>
         {screen.says.map((line, index) => (
           <Arrive key={line} delay={0.2 + index * 0.5}>
-            <p className="rounded-2xl bg-white/10 px-4 py-3 text-[17px] leading-snug">
-              <span className="mb-0.5 block text-[12px] font-semibold tracking-wide text-white/60 uppercase">They say</span>
-              “{line}”
-            </p>
+            <p className="mt-1.5 text-[17px] leading-snug">“{line}”</p>
           </Arrive>
         ))}
       </div>
       <button
         type="button"
         onClick={onHangUp}
-        className="mt-6 flex flex-col items-center gap-1.5 text-[14px] font-semibold"
+        className="mt-4 flex flex-col items-center gap-1 text-[14px] font-semibold"
         aria-label="Hang up"
       >
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e0475b] shadow-lg">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e0475b] shadow-lg">
           <PhoneOff size={28} aria-hidden="true" />
         </span>
         Hang up
@@ -487,14 +562,15 @@ function CallScreen({ screen, onHangUp }: { screen: Extract<Screen, { channel: "
 
 function UssdScreen({ screen, onPick }: { screen: Extract<Screen, { channel: "ussd" }>; onPick: (id: string) => void }) {
   return (
-    <div className="flex min-h-full flex-col bg-[#20292a] px-4 py-4">
+    <div className="flex min-h-full flex-1 flex-col bg-[#20292a] px-4 py-4">
       <Arrive>
         <p className="rounded-2xl bg-white/10 px-3 py-2.5 text-[15px] leading-snug text-white">
           <span className="block text-[12px] font-semibold tracking-wide text-white/60 uppercase">{screen.lead.from}</span>
           {screen.lead.text}
         </p>
       </Arrive>
-      <p className="game mt-4 text-center text-[15px] text-white/70">You dialled {screen.dialled}</p>
+      <p className="mt-4 text-center text-[14px] text-white/60">You dialled</p>
+      <p className="game text-center text-[16px] break-all text-white/90">{screen.dialled}</p>
       <Arrive delay={0.4}>
         <div className="mx-auto mt-3 w-full max-w-[320px] overflow-hidden rounded-xl bg-[#f4f4f2] shadow-2xl">
           <div className="game px-4 pt-4 pb-3 text-[18px] leading-relaxed text-[#1b1b1b]">
@@ -503,7 +579,9 @@ function UssdScreen({ screen, onPick }: { screen: Extract<Screen, { channel: "us
                 {line}
               </p>
             ))}
-            <div className="mt-2 h-10 rounded-md border-2 border-[#9aa] bg-white" aria-hidden="true" />
+            <div className="mt-2 flex h-11 items-center rounded-md border-2 border-[#0f5257] bg-white px-2" aria-hidden="true">
+              <span className="h-6 w-[2px] animate-pulse bg-[#0f5257]" />
+            </div>
           </div>
           <div className="grid grid-cols-2 border-t border-[#ccc] text-[17px] font-bold">
             <button type="button" className="min-h-12 border-r border-[#ccc] text-[#b52b3f]" onClick={() => onPick("cancel")}>
@@ -521,12 +599,12 @@ function UssdScreen({ screen, onPick }: { screen: Extract<Screen, { channel: "us
 
 function PromptScreen({ screen, onPick }: { screen: Extract<Screen, { channel: "prompt" }>; onPick: (id: string) => void }) {
   return (
-    <div className="flex min-h-full flex-col bg-gradient-to-b from-[#2b5d61] to-[#163c3f] px-4 py-4">
+    <div className="flex min-h-full flex-1 flex-col bg-gradient-to-b from-[#2b5d61] to-[#163c3f] px-4 py-4">
       <Arrive>
         <div className="rounded-2xl bg-white/95 px-3 py-2.5 shadow-lg">
           <p className="flex items-center gap-2 text-[13px] font-bold text-muted">
             <MessageSquare size={15} aria-hidden="true" />
-            Text message · {screen.lead.sender}
+            Text from {screen.lead.sender}
           </p>
           <p className="mt-1 text-[16px] leading-snug">{screen.lead.text}</p>
         </div>
@@ -536,7 +614,7 @@ function PromptScreen({ screen, onPick }: { screen: Extract<Screen, { channel: "
           <div className="px-5 pt-5 pb-4 text-center">
             <p className="text-[14px] font-bold tracking-wide text-green uppercase">{screen.title}</p>
             {screen.lines.map((line, index) => (
-              <p key={line} className={index === 0 ? "mt-2 text-[22px] leading-tight font-bold" : "mt-2 text-[16px] text-muted"}>
+              <p key={line} className={index === 0 ? "mt-2 text-[28px] leading-tight font-bold" : index === screen.lines.length - 1 ? "mt-3 text-[16px] text-muted" : "mt-1 text-[17px] font-semibold"}>
                 {line}
               </p>
             ))}
@@ -562,14 +640,18 @@ function PromptScreen({ screen, onPick }: { screen: Extract<Screen, { channel: "
 
 function InPersonScreen({ screen }: { screen: Extract<Screen, { channel: "inperson" }> }) {
   return (
-    <div className="flex min-h-full flex-col bg-[#f3ede1] px-4 py-5">
+    <div className="flex min-h-full flex-1 flex-col bg-gradient-to-b from-[#f7efe0] to-[#efe2c8] px-4 py-5">
       <p className="flex items-center gap-1.5 text-[14px] font-semibold text-[#7a5600]">
         <MapPin size={16} aria-hidden="true" />
         {screen.place}
       </p>
-      <div className="mt-4 flex items-end gap-3">
-        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-sun text-[#2b1d00]">
-          <UserRound size={44} aria-hidden="true" />
+      <div className="mx-auto mt-4 w-full max-w-[300px] rounded-xl border-4 border-[#2b1d00] bg-sun px-3 py-2 text-center text-[#2b1d00] shadow-md" aria-hidden="true">
+        <p className="game text-[18px] font-bold tracking-wide">MOBILE MONEY</p>
+        <p className="text-[13px] font-semibold">Cash in · Cash out · Send</p>
+      </div>
+      <div className="mt-5 flex items-end gap-3">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#d9822b] text-white">
+          <UserRound size={36} aria-hidden="true" />
         </span>
         <Arrive delay={0.3}>
           <p className="relative rounded-3xl rounded-bl-md bg-card px-4 py-3 text-[18px] leading-snug shadow-sm">
@@ -578,8 +660,9 @@ function InPersonScreen({ screen }: { screen: Extract<Screen, { channel: "inpers
           </p>
         </Arrive>
       </div>
-      <p className="mt-5 rounded-2xl bg-card/70 px-3 py-2 text-[15px] text-muted">
-        You are holding your phone. Your wallet has your money in it.
+      <p className="mt-auto flex items-center gap-2 self-end rounded-2xl bg-card px-3 py-2 pt-2 text-[15px] font-semibold shadow-sm">
+        <Smartphone size={18} className="text-green" aria-hidden="true" />
+        Your phone, with your MoMo money in it
       </p>
     </div>
   );
@@ -620,7 +703,7 @@ function Result({
         >
           {correct ? <ShieldCheck size={30} aria-hidden="true" /> : <ShieldAlert size={30} aria-hidden="true" />}
         </span>
-        <p className="mt-2 text-[28px] leading-tight font-bold">{correct ? "Safe! Well done." : "You got scammed"}</p>
+        <p className="mt-2 text-[28px] leading-tight font-bold">{correct ? "Nice one! You stayed safe." : "Ei! They got you."}</p>
         {!correct && loss ? (
           <p className="game mt-1 text-[22px] font-bold text-miss">−GHS {loss.toLocaleString("en-GH")}</p>
         ) : null}
@@ -641,7 +724,7 @@ function Result({
         ) : null}
         <p className={`game mt-2 flex items-center justify-center gap-3 text-[16px] ${correct ? "text-mint" : "text-miss"}`}>
           {run.practice ? (
-            "Practice run"
+            "Practice round, not scored"
           ) : (
             <>
               {correct ? (
@@ -658,27 +741,30 @@ function Result({
             </>
           )}
         </p>
-        {!correct ? <p className="mt-1 text-[13px] text-muted">Pretend money. Nothing real was sent.</p> : null}
+        {!correct ? <p className="mt-1 text-[14px] text-muted">Don’t worry, it’s pretend money. Nothing real was sent.</p> : null}
       </div>
       <div className="grid gap-4 px-1 pt-4 pb-1">
         {!correct ? (
           <div className="rounded-2xl bg-safe-wash px-4 py-3">
-            <p className="text-[15px] font-semibold text-safe">The safe move</p>
+            <p className="text-[15px] font-semibold text-safe">What to do instead</p>
             <p className="mt-0.5 text-[18px] leading-snug font-semibold">{level.goal}</p>
           </div>
         ) : null}
         <div>
-          <p className="text-[15px] font-semibold text-muted">Remember</p>
+          <p className="text-[15px] font-semibold text-muted">Remember this</p>
           <p className="mt-1 text-[18px] leading-snug font-semibold">{scenario.lesson}</p>
         </div>
-        <ul className="grid gap-2">
+        <div>
+          <p className="text-[15px] font-semibold text-muted">Warning signs</p>
+          <ul className="mt-1.5 grid gap-2">
           {level.signs.map((sign) => (
             <li key={sign} className="flex items-start gap-2 text-[16px]">
               <AlertTriangle size={17} className="mt-[3px] shrink-0 text-danger" aria-hidden="true" />
               <span>{sign}</span>
             </li>
           ))}
-        </ul>
+          </ul>
+        </div>
         <div className="grid gap-2 pt-1">
           {nextId ? (
             <Link href={`/drills/${nextId}`} className="btn btn-play text-[18px]">
@@ -692,7 +778,7 @@ function Result({
             </Link>
           )}
           <Link href="/" className="btn btn-soft">
-            Back to the map
+            Back to all levels
           </Link>
         </div>
       </div>

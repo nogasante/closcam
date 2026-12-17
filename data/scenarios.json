@@ -4,7 +4,7 @@
     {
       "id": "s01-data-payment-link",
       "number": 1,
-      "title": "The cheap data seller",
+      "title": "Cheap data deal",
       "headline": true,
       "difficulty": "medium",
       "surfaces": [
@@ -68,7 +68,7 @@
         "The redeem site is not your network menu, and it asks for a PIN.",
         "After payment, the seller can block you and the bundle never arrives."
       ],
-      "lesson": "Cheap data that starts with you sending money is a scam.",
+      "lesson": "If cheap data means you pay a stranger first, it's a scam.",
       "sources": [
         {
           "name": "CSA, Online shopping scam, Black Friday deals, 28 November 2025",
@@ -91,7 +91,7 @@
     {
       "id": "s02-hijacked-whatsapp",
       "number": 2,
-      "title": "The hijacked WhatsApp",
+      "title": "Kofi needs money",
       "headline": true,
       "difficulty": "medium",
       "surfaces": [
@@ -163,7 +163,7 @@
     {
       "id": "s03-verification-code",
       "number": 3,
-      "title": "The verification code trap",
+      "title": "Ama wants a code",
       "headline": false,
       "difficulty": "easy",
       "surfaces": [
@@ -217,7 +217,7 @@
         "The scammer started WhatsApp registration on a phone set to Chinese, so the SMS arrived in Chinese.",
         "Forwarding the code lets them open your account and ask your contacts for money."
       ],
-      "lesson": "A code sent to your phone is a key. Never give it to anyone.",
+      "lesson": "A code sent to your phone is like a key. Never give it to anyone.",
       "sources": [
         {
           "name": "CSA, Surge in WhatsApp Account Takeovers, 29 May 2024",
@@ -240,7 +240,7 @@
     {
       "id": "s04-prize-call",
       "number": 4,
-      "title": "The prize call",
+      "title": "You've won a prize!",
       "headline": false,
       "difficulty": "easy",
       "surfaces": [
@@ -285,7 +285,7 @@
         "No legitimate operator will ask for your PIN, password or OTP by phone, text, email or social media.",
         "Official advice warns about scam calls that ask you to send mobile money to receive a cash prize."
       ],
-      "lesson": "A real prize never asks you to pay a fee or tell your PIN.",
+      "lesson": "A real prize never asks for a fee or your PIN.",
       "sources": [
         {
           "name": "CSA, Ways to Avoid Being a Victim of Mobile Money Fraud",
@@ -304,7 +304,7 @@
     {
       "id": "s05-fake-care-pin",
       "number": 5,
-      "title": "Fake customer care wants your PIN",
+      "title": "Customer care is calling",
       "headline": false,
       "difficulty": "medium",
       "surfaces": [
@@ -349,7 +349,7 @@
         "Official care will not ask for your PIN or OTP by call, text, email or social media.",
         "The number may look local. That does not make the caller official."
       ],
-      "lesson": "Real customer care never asks for your PIN or a code.",
+      "lesson": "Real customer care will never ask for your PIN or a code.",
       "sources": [
         {
           "name": "Bank of Ghana, Digital Fraud and the Cost of Ignorance, 7 October 2026",
@@ -372,7 +372,7 @@
     {
       "id": "s06-upgrade-limit",
       "number": 6,
-      "title": "Upgrade your wallet limit",
+      "title": "Upgrade your limit",
       "headline": false,
       "difficulty": "easy",
       "surfaces": [
@@ -428,7 +428,7 @@
         "A fee plus a request for PIN or OTP.",
         "A real operator will not ask for your PIN, OTP or any fee for this."
       ],
-      "lesson": "Read the menu before you type your PIN. If it says Send, you are sending.",
+      "lesson": "Read the menu before you type your PIN. If it says Send, you're sending.",
       "sources": [
         {
           "name": "MTN Help Center, Someone called to upgrade my limit. What should I do?, 25 November 2026",
@@ -443,7 +443,7 @@
     {
       "id": "s07-too-good-investment",
       "number": 7,
-      "title": "The too-good investment",
+      "title": "Triple your money",
       "headline": false,
       "difficulty": "medium",
       "surfaces": [
@@ -497,7 +497,7 @@
         "Payment to a personal-looking wallet number, plus a request for a screenshot.",
         "Official investment alerts describe this pattern: social media ads, mobile money payments, and promised returns that never come."
       ],
-      "lesson": "Fast money with no risk is a trap. Keep your money.",
+      "lesson": "Quick money with no risk is a trap. Keep your money.",
       "sources": [
         {
           "name": "CSA, Fraudulent Online Investment Schemes, 6 July 2026",
@@ -520,7 +520,7 @@
     {
       "id": "s08-sent-by-mistake",
       "number": 8,
-      "title": "I sent the money by mistake",
+      "title": "Sent by mistake",
       "headline": false,
       "difficulty": "medium",
       "surfaces": [
@@ -597,7 +597,7 @@
     {
       "id": "s09-agent-phone",
       "number": 9,
-      "title": "The agent who wants your phone",
+      "title": "Let me do it for you",
       "headline": false,
       "difficulty": "easy",
       "surfaces": [
@@ -650,7 +650,7 @@
     {
       "id": "s10-unexpected-prompt",
       "number": 10,
-      "title": "The unexpected payment prompt",
+      "title": "Approve your refund",
       "headline": false,
       "difficulty": "medium",
       "surfaces": [
@@ -706,7 +706,7 @@
         "The prompt is a payment out of your wallet, not a refund in.",
         "Official operators will not ask you to approve a prompt or share a PIN or OTP through a random SMS."
       ],
-      "lesson": "If a box says Pay and you did not start it, press Cancel.",
+      "lesson": "If a box says Pay and you didn't start it, press Cancel.",
       "sources": [
         {
           "name": "Bank of Ghana, Digital Fraud and the Cost of Ignorance, 7 October 2026",

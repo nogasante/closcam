@@ -21,11 +21,8 @@ import { PageShell } from "@/components/PageShell";
 import { LEVEL_SECONDS, MAX_HEARTS, starsFor, BONUS_POINTS } from "@/lib/game";
 import { useGame } from "@/lib/useGame";
 import { CHANNEL_LABELS, getLevel } from "@/lib/levels";
+import { ChannelIcon } from "@/components/game/ChannelIcon";
 
-function channelOf(id: string): string | null {
-  const level = getLevel(id);
-  return level ? CHANNEL_LABELS[level.channel] : null;
-}
 import { setConsent, useConsent, useMounted } from "@/lib/storage";
 import type { Surface } from "@/lib/types";
 
@@ -37,14 +34,11 @@ export type HomeDrill = {
   surfaces: Surface[];
 };
 
-/* Where each level sits across the map, in percent of the column width. */
-const ZIGZAG = [50, 70, 72, 56, 34, 28, 36, 58, 70, 50];
-const ROW = 172;
 
 const STATS = [
-  { value: "24,124", label: "electronic fraud cases recorded in Ghana in 2025" },
-  { value: "GH¢37m", label: "at risk in payment services in 2025" },
-  { value: "187", label: "WhatsApp takeover reports by April 2024" },
+  { value: "24,124", label: "fraud cases on phones and online in Ghana in 2025" },
+  { value: "GH¢37m", label: "put at risk in payment fraud in 2025" },
+  { value: "187", label: "people reported a stolen WhatsApp by April 2024" },
 ];
 
 export function Home({ drills }: { drills: HomeDrill[] }) {
@@ -72,6 +66,7 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
       <div className="mx-auto grid max-w-lg gap-5 lg:max-w-none lg:grid-cols-[380px_1fr] lg:items-start lg:gap-10">
         {/* Left column: who you are and why it matters */}
         <div className="grid gap-5 lg:sticky lg:top-24">
+          {firstVisit ? null : (
           <motion.section className="card-teal px-5 py-5" aria-label="Your rank" {...rise(0)}>
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -88,7 +83,7 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
               </div>
               <p className="game shrink-0 text-sm">
                 {xp}
-                {mounted && state.nextRank ? ` / ${state.nextRank.min}` : ""} XP
+                {mounted && state.nextRank ? ` / ${state.nextRank.min}` : ""} points
               </p>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -97,22 +92,29 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
               <MiniStat icon={Heart} value={`${hearts}/${MAX_HEARTS}`} label="hearts" />
             </div>
           </motion.section>
+          )}
 
           {firstVisit ? (
             <motion.section className="lift px-5 py-5" aria-labelledby="intro-title" {...rise(0.05)}>
               <p className="sticker">How to play</p>
               <h1 id="intro-title" className="mt-3 text-[26px] leading-tight font-bold">
-                Spot the scam before the clock runs out.
+                Can you spot the scam?
               </h1>
               <p className="mt-2 text-[17px] text-muted">
-                Ten mobile money scams from real Ghana alerts. Each one looks the way it really comes: WhatsApp, a text, a
-                call, a USSD menu, a pay pop-up, or a person. It is all pretend. Nothing real is sent.
+                Ten MoMo scams that really happen in Ghana, on WhatsApp, text, calls and more. Your job: stay safe.
+                It’s all pretend, so no real money moves.
               </p>
               <ul className="mt-4 grid gap-3">
-                <Rule icon={Clock3} title="Pick A, B or C" text={`You have ${LEVEL_SECONDS} seconds. Stay calm to win more stars.`} />
-                <Rule icon={Heart} title={`${MAX_HEARTS} hearts`} text="Get scammed and you lose a heart." />
-                <Rule icon={Zap} title="Need help?" text="Tap Help to see the warning signs, or Read it to hear it out loud." />
+                <Rule icon={Clock3} title="Pick A, B or C" text={`You get ${LEVEL_SECONDS} seconds. Take your time.`} />
+                <Rule icon={Heart} title={`${MAX_HEARTS} hearts`} text="Fall for a scam and you lose one." />
+                <Rule icon={Zap} title="Stuck?" text="Tap Help for the warning signs, or Read it to hear it out loud." />
               </ul>
+              {next ? (
+                <Link href={`/drills/${next.id}`} className="btn btn-play mt-5" onClick={() => setConsent()}>
+                  <Play size={18} className="fill-current" aria-hidden="true" />
+                  Play level 1
+                </Link>
+              ) : null}
             </motion.section>
           ) : null}
 
@@ -131,17 +133,17 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
                 </span>
                 <div>
                   <h2 id="hearts-title" className="text-xl font-bold">
-                    You are out of hearts
+                    You’re out of hearts
                   </h2>
-                  <p className="mt-1 text-muted">Read the six safety rules to refill all three. You can still replay any level.</p>
+                  <p className="mt-1 text-muted">Read 6 quick safety rules to get all 3 back. You can still replay any level you’ve played.</p>
                 </div>
               </div>
               <Link href="/toolkit#checklist" className="btn btn-primary mt-4">
                 <BookOpenCheck size={18} aria-hidden="true" />
-                Read the rules and refill
+                Read the rules
               </Link>
             </motion.section>
-          ) : next ? (
+          ) : next && !firstVisit ? (
             <motion.section className="lift overflow-hidden" aria-labelledby="next-title" {...rise(0.05)}>
               <div className="flex items-center gap-4 px-5 pt-5">
                 <span className="level-node is-next" aria-hidden="true">
@@ -149,7 +151,7 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
                 </span>
                 <div className="min-w-0">
                   <p className="game text-xs tracking-[0.14em] text-muted uppercase">
-                    {tried === 0 ? "Start here" : "Continue"} · Level {next.number} of {drills.length}
+                    {tried === 0 ? "Start here" : "Up next"} · Level {next.number} of {drills.length}
                   </p>
                   <h2 id="next-title" className="mt-1 text-xl leading-tight font-bold">
                     {next.title}
@@ -164,13 +166,13 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
                 </Link>
               </div>
             </motion.section>
-          ) : (
+          ) : next ? null : (
             <motion.section className="lift px-5 py-5" aria-labelledby="done-title" {...rise(0.05)}>
-              <p className="sticker">All ten levels played</p>
+              <p className="sticker">All 10 levels played</p>
               <h2 id="done-title" className="mt-3 text-2xl font-bold">
-                {state.cleared === drills.length ? "Untouchable. You stayed safe in every level." : "Every level played."}
+                {state.cleared === drills.length ? "Chale, nobody can scam you! Safe in every level." : "You've played every level."}
               </h2>
-              <p className="mt-1 text-muted">Replay any level for more stars, or try the two bonus levels below.</p>
+              <p className="mt-1 text-muted">Play any level again for more stars, or try the 2 bonus levels below.</p>
               <Link href="/score" className="btn btn-primary mt-4">
                 See your trophies
                 <ArrowRight size={18} aria-hidden="true" />
@@ -181,10 +183,10 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
           <section className="lift px-3 pt-5 pb-3 sm:px-5" aria-labelledby="map-title">
             <div className="flex items-baseline justify-between px-2">
               <h2 id="map-title" className="text-xl font-bold">
-                The ten levels
+                All levels
               </h2>
               <p className="game text-sm text-muted">
-                {tried}/{drills.length} played
+                {tried} of {drills.length} played
               </p>
             </div>
             <LevelMap drills={drills} results={results} nextId={next?.id ?? null} />
@@ -198,15 +200,15 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
               <Bonus
                 href="/call"
                 icon={PhoneCall}
-                title="The security call"
-                text="A fake caller talks back. Hang up before you give anything away."
+                title="The fake security call"
+                text="A caller talks to you live. Hang up before you give anything away."
                 state={!mounted || input.call === null ? "open" : input.call ? "safe" : "caught"}
               />
               <Bonus
                 href="/protect"
                 icon={Lock}
                 title="Lock your WhatsApp"
-                text="Four quick steps that stop an account takeover."
+                text="4 quick steps so nobody can steal your WhatsApp."
                 state={mounted && input.protect ? "safe" : "open"}
               />
             </div>
@@ -217,7 +219,7 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
           </section>
 
           <p className="px-1 pb-2 text-sm text-muted">
-            Training only. CloScam is not a bank, a network or an authority.{" "}
+            Training only. CloScam is not a bank, a network or the government.{" "}
             <Link href="/credits" className="font-medium text-green underline">
               Credits
             </Link>
@@ -237,56 +239,59 @@ function LevelMap({
   results: Record<string, { correct: boolean; secondsLeft?: number; hint?: boolean; at: string }>;
   nextId: string | null;
 }) {
-  const height = drills.length * ROW;
-  const points = drills.map((_, index) => `${ZIGZAG[index % ZIGZAG.length]},${index * ROW + 40}`).join(" ");
   return (
-    <ol className="relative mt-2" style={{ height }}>
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        viewBox={`0 0 100 ${height}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <polyline points={points} className="level-dots" vectorEffect="non-scaling-stroke" />
-      </svg>
+    <ol className="mt-4 grid">
       {drills.map((drill, index) => {
         const result = results[drill.id];
         const state = result ? (result.correct ? "safe" : "caught") : drill.id === nextId ? "next" : "open";
         const stars = starsFor(result as never);
-        const x = ZIGZAG[index % ZIGZAG.length];
+        const level = getLevel(drill.id);
+        const last = index === drills.length - 1;
         return (
-          <li
-            key={drill.id}
-            className="absolute flex w-[140px] -translate-x-1/2 flex-col items-center text-center"
-            style={{ left: `${x}%`, top: index * ROW + (state === "next" ? 0 : 6) }}
-          >
+          <li key={drill.id} className="relative">
+            {!last ? (
+              <span
+                className={`map-track ${state === "safe" ? "is-done" : ""}`}
+                aria-hidden="true"
+              />
+            ) : null}
             <Link
               href={`/drills/${drill.id}`}
-              className={`level-node is-${state}`}
               onClick={() => setConsent()}
+              className={`map-row is-${state}`}
               aria-label={`Level ${drill.number}: ${drill.title}. ${
-                state === "safe" ? `Stayed safe, ${stars} stars` : state === "caught" ? "Got caught" : state === "next" ? "Up next" : "Not played"
+                state === "safe" ? `Stayed safe, ${stars} stars` : state === "caught" ? "Got caught. Play again" : state === "next" ? "Play next" : "Not played yet"
               }`}
             >
-              {state === "safe" ? (
-                <Check size={30} strokeWidth={3} aria-hidden="true" />
-              ) : state === "caught" ? (
-                <X size={30} strokeWidth={3} aria-hidden="true" />
-              ) : (
-                drill.number
-              )}
+              <span className={`level-node map-node is-${state}`} aria-hidden="true">
+                {state === "safe" ? (
+                  <Check size={22} strokeWidth={3} />
+                ) : state === "caught" ? (
+                  <X size={22} strokeWidth={3} />
+                ) : (
+                  drill.number
+                )}
+              </span>
+              <span className="map-card">
+                {level ? <ChannelIcon channel={level.channel} size={34} /> : null}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] leading-tight font-bold">{drill.title}</span>
+                  <span className="mt-1 flex items-center gap-2 text-[14px] text-muted">
+                    {level ? CHANNEL_LABELS[level.channel] : ""}
+                    {result ? (
+                      <span className="flex gap-0.5" aria-hidden="true">
+                        {[0, 1, 2].map((i) => (
+                          <Star key={i} size={14} className={i < stars ? "fill-sun text-sun" : "text-[#c7d4d1]"} />
+                        ))}
+                      </span>
+                    ) : null}
+                  </span>
+                </span>
+                {state === "next" ? (
+                  <span className="game shrink-0 rounded-full bg-sun px-3 py-1.5 text-[14px] font-bold text-[#2b1d00]">Play</span>
+                ) : null}
+              </span>
             </Link>
-            <span className="mt-2 flex h-4 items-center gap-0.5 rounded-md bg-card px-1" aria-hidden="true">
-              {result
-                ? [0, 1, 2].map((i) => (
-                    <Star key={i} size={14} className={i < stars ? "fill-sun text-sun" : "text-[#c7d4d1]"} />
-                  ))
-                : null}
-            </span>
-            <span className="mt-0.5 rounded-md bg-card px-1.5 text-[14px] leading-tight font-semibold">{drill.title}</span>
-            {channelOf(drill.id) ? (
-              <span className="mt-0.5 rounded-md bg-card px-1.5 text-[12px] text-muted">{channelOf(drill.id)}</span>
-            ) : null}
           </li>
         );
       })}
@@ -347,7 +352,7 @@ function Bonus({
         <span className="block text-[15px] leading-snug text-muted">{text}</span>
         <span className="game mt-1.5 inline-flex items-center gap-1 text-sm text-green">
           <Zap size={14} className="fill-sun text-sun" aria-hidden="true" />
-          {state === "safe" ? "Cleared" : state === "caught" ? "Try again" : `+${BONUS_POINTS} XP`}
+          {state === "safe" ? "Done" : state === "caught" ? "Try again" : `+${BONUS_POINTS} points`}
         </span>
       </span>
     </Link>
@@ -358,7 +363,7 @@ function WhyItMatters({ headingId = "why-title" }: { headingId?: string }) {
   return (
     <>
       <h2 id={headingId} className="text-lg font-bold">
-        Why practise this
+        Why this matters
       </h2>
       <ul className="mt-3 grid gap-3">
         {STATS.map((stat) => (

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { MAX_HEARTS, RANKS, starsFor } from "@/lib/game";
 import { getScenarios } from "@/lib/scenarios";
+import { getLevel } from "@/lib/levels";
 import { clearProgress, useMounted } from "@/lib/storage";
 import { useGame } from "@/lib/useGame";
 import { PageShell } from "./PageShell";
@@ -54,7 +55,7 @@ export function ScoreView({ total }: { total: number }) {
   const rankIndex = RANKS.findIndex((rank) => rank.name === state.rank.name);
 
   async function share() {
-    const text = `I scored ${xp} XP and ${stars} stars on CloScam, and stayed safe in ${cleared} of ${total} fake mobile money scams. Can you beat me?`;
+    const text = `I stayed safe in ${cleared} of ${total} MoMo scams on CloScam and got ${stars} stars. Can you beat me? 😎`;
     const url = window.location.origin;
     try {
       if (navigator.share) {
@@ -86,17 +87,17 @@ export function ScoreView({ total }: { total: number }) {
                 <span className="xp-fill" style={{ width: `${(mounted ? state.rankProgress : 0) * 100}%` }} />
               </div>
               <p className="mt-2 text-sm text-[#b9dcd4]">
-                {mounted && state.nextRank ? `${state.nextRank.min - xp} XP to ${state.nextRank.name}` : "Top rank reached"}
+                {mounted && state.nextRank ? `${state.nextRank.min - xp} more points to reach ${state.nextRank.name}` : "You reached the top rank!"}
               </p>
             </div>
             <div className="mt-5 grid grid-cols-3 gap-2">
-              <Tile icon={Zap} value={String(xp)} label="XP" />
+              <Tile icon={Zap} value={String(xp)} label="points" />
               <Tile icon={Star} value={`${stars}/${total * 3}`} label="stars" />
               <Tile icon={Heart} value={`${mounted ? state.hearts : MAX_HEARTS}/${MAX_HEARTS}`} label="hearts" />
             </div>
             <button type="button" className="btn btn-play mt-5" onClick={share}>
               <Share2 size={18} aria-hidden="true" />
-              {shared ? "Copied. Paste it to a friend" : "Challenge a friend"}
+              {shared ? "Copied! Paste it to a friend" : "Challenge a friend"}
             </button>
           </section>
 
@@ -141,17 +142,18 @@ export function ScoreView({ total }: { total: number }) {
         <section className="lift px-4 py-5 sm:px-5" aria-labelledby="list-title">
           <div className="flex items-baseline justify-between px-1">
             <h2 id="list-title" className="text-xl font-bold">
-              Level by level
+              Your levels
             </h2>
             <p className="game text-sm text-muted">
-              {cleared} safe · {played}/{total} played
+              {cleared} safe · {played} of {total} played
             </p>
           </div>
           <ul className="mt-4 grid gap-2">
             {scenarios.map((scenario) => {
               const result = results[scenario.id];
               const levelStars = starsFor(result);
-              const safe = scenario.choices.find((choice) => choice.correct)?.text ?? scenario.lesson;
+              const level = getLevel(scenario.id);
+              const safe = level?.goal ?? scenario.lesson;
               const nodeState = result ? (result.correct ? "is-safe" : "is-caught") : "";
               return (
                 <li key={scenario.id}>
@@ -173,7 +175,7 @@ export function ScoreView({ total }: { total: number }) {
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{scenario.title}</span>
                       {result && !result.correct ? (
-                        <span className="mt-0.5 block text-sm leading-snug text-muted">Safe move: {safe}</span>
+                        <span className="mt-0.5 block text-sm leading-snug text-muted">Next time: {safe}</span>
                       ) : !result ? (
                         <span className="block text-sm text-muted">Not played yet</span>
                       ) : null}
@@ -194,11 +196,11 @@ export function ScoreView({ total }: { total: number }) {
           </ul>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line px-1 pt-4">
             <Link href="/toolkit#checklist" className="btn-ghost">
-              Keep the six safety rules
+              See the 6 safety rules
             </Link>
             {confirmClear ? (
               <span className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="text-muted">Start again from zero?</span>
+                <span className="text-muted">Clear everything and start again?</span>
                 <button
                   type="button"
                   className="min-h-11 font-semibold text-danger"
@@ -207,7 +209,7 @@ export function ScoreView({ total }: { total: number }) {
                     setConfirmClear(false);
                   }}
                 >
-                  Yes, clear it
+                  Yes, start again
                 </button>
                 <button type="button" className="min-h-11 text-muted" onClick={() => setConfirmClear(false)}>
                   Keep it
@@ -215,7 +217,7 @@ export function ScoreView({ total }: { total: number }) {
               </span>
             ) : (
               <button type="button" className="min-h-11 text-sm text-muted underline" onClick={() => setConfirmClear(true)}>
-                Start again from zero
+                Start again
               </button>
             )}
           </div>

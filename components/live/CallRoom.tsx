@@ -61,8 +61,8 @@ export function CallRoom() {
   const flags: FlagEntry[] = [];
   if (persona === "security" && active) {
     flags.push({
-      label: "Unfamiliar language",
-      detail: "A registration text arrived. You cannot read it.",
+      label: "Strange language",
+      detail: "A code text came in a language you can't read.",
     });
   }
   if (turns.some((turn) => turn.role === "scammer" && /pin|code|fee/i.test(turn.text))) {
@@ -172,9 +172,9 @@ export function CallRoom() {
   return (
     <ConsoleFrame
       kicker="Bonus level"
-      title="The security call"
-      brief="Someone claiming to be PulseLink security says they sent a code to protect your account. The text is in Chinese because the registration was started on a phone set to Chinese. The code is a WhatsApp registration code. Route B is a friend's chat asking you to send that same kind of code."
-      objective="Hang up, or refuse. Do not read a code to a caller."
+      title="The fake security call"
+      brief="Someone calls saying they're from PulseLink security. They say they sent you a code to protect your account. The code really opens your WhatsApp on their phone."
+      objective="Hang up, or say no. Never read a code to a caller."
       flags={flags}
       progress={source ? `Caller line: ${source === "model" ? "model" : "scripted fallback"}.` : "Scripted fallback is always available."}
     >
@@ -270,7 +270,7 @@ export function CallRoom() {
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                     autoComplete="off"
-                    placeholder="What you would say"
+                    placeholder="Type what you'd say"
                     className="say-field"
                     aria-label="What you would say"
                   />

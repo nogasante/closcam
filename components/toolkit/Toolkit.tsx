@@ -16,7 +16,7 @@ import { useGame } from "@/lib/useGame";
 const TABS = [
   { id: "check", label: "Check a message" },
   { id: "checklist", label: "Six rules" },
-  { id: "report", label: "Report" },
+  { id: "report", label: "Who to call" },
   { id: "sources", label: "Sources" },
 ];
 
@@ -40,11 +40,11 @@ const LINES = [
   { label: "CSA on WhatsApp", value: "0501603111", note: "Send screenshots", href: "https://wa.me/233501603111", icon: MessageCircle },
   { label: "CSA by email", value: "report@csa.gov.gh", note: "For longer reports", href: "mailto:report@csa.gov.gh", icon: Mail },
   { label: "Police Cyber Crime Unit", value: "18555", note: "Cyber crime hotline", href: "tel:18555", icon: Phone },
-  { label: "Police emergency", value: "191", note: "If you are in danger", href: "tel:191", icon: Phone },
+  { label: "Police emergency", value: "191", note: "If you're in danger", href: "tel:191", icon: Phone },
 ];
 
 const SHARE_TEXT =
-  "Scam tip: never share your mobile money PIN or any code, not even with 'customer care'. If money 'arrives by mistake', check the official menu first. Report scams to 292 (CSA) or 18555 (Police). Practise spotting scams free at CloScam.";
+  "Scam alert 🚨 Never share your MoMo PIN or any code, not even with 'customer care'. If someone says they sent money by mistake, check your balance in the MoMo menu first. Report scams to 292 (CSA) or 18555 (Police). Practise spotting scams for free on CloScam.";
 
 export function Toolkit() {
   const [active, setActive] = useState("check");
@@ -64,9 +64,9 @@ export function Toolkit() {
 
   return (
     <PageShell>
-      <p className="sticker mt-2">Toolkit</p>
-      <h1 className="mt-3 text-[32px] leading-tight font-bold">Got a message you are not sure about?</h1>
-      <p className="mt-2 text-[17px] text-muted">Check it here, keep the six rules close, and know who to call.</p>
+      <p className="sticker mt-2">Check</p>
+      <h1 className="mt-3 text-[32px] leading-tight font-bold">Not sure about a message?</h1>
+      <p className="mt-2 text-[17px] text-muted">Paste it here and we’ll show you the warning signs. Plus 6 rules to remember, and who to call.</p>
       <nav className="tab-bar -mx-4 mt-3 px-4" aria-label="Toolkit sections">
         {TABS.map((tab) => (
           <a key={tab.id} href={`#${tab.id}`} className={`tab-link ${active === tab.id ? "is-on" : ""}`}>
@@ -100,7 +100,7 @@ function MessageCheck() {
     <section id="check" className="lift mt-4 scroll-mt-32 px-4 py-5">
       <h2 className="text-xl font-bold">Check a message</h2>
       <p className="mt-1 text-sm text-muted">
-        Paste a text or chat you are unsure about. Warning signs light up as you type. Nothing leaves your phone.
+        Warning signs light up as you type. Nothing leaves your phone.
       </p>
       <label htmlFor="paste" className="sr-only">
         Message to check
@@ -113,7 +113,7 @@ function MessageCheck() {
         onChange={(event) => setText(event.target.value)}
       />
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-muted">Try an example:</span>
+        <span className="text-xs font-semibold text-muted">Or try one of these:</span>
         {EXAMPLES.map((example) => (
           <button key={example.label} type="button" className="inline-flex min-h-9 items-center rounded-full bg-mint-2 px-3 text-xs font-semibold text-green" onClick={() => setText(example.text)}>
             {example.label}
@@ -165,7 +165,7 @@ function Verdict({ level, count }: { level: "none" | "some" | "many"; count: num
     return (
       <p className="flex items-center gap-2 font-semibold">
         <ShieldQuestion size={20} className="text-muted" aria-hidden="true" />
-        No common warning signs found. That does not prove it is safe.
+        No warning signs found. But that doesn’t mean it’s safe, so still be careful.
       </p>
     );
   }
@@ -173,14 +173,14 @@ function Verdict({ level, count }: { level: "none" | "some" | "many"; count: num
     return (
       <p className="flex items-center gap-2 font-semibold text-[#8a5a00]">
         <ShieldAlert size={20} aria-hidden="true" />
-        1 warning sign. Slow down and check.
+        1 warning sign. Slow down and check before you do anything.
       </p>
     );
   }
   return (
     <p className="flex items-center gap-2 font-semibold text-danger">
       <ShieldAlert size={20} aria-hidden="true" />
-      {count} warning signs. Treat this as a scam.
+      {count} warning signs. This looks like a scam. Don’t reply or send anything.
     </p>
   );
 }
@@ -188,7 +188,7 @@ function Verdict({ level, count }: { level: "none" | "some" | "many"; count: num
 function Checklist() {
   return (
     <section id="checklist" className="lift mt-5 scroll-mt-32 px-4 py-5">
-      <h2 className="text-xl font-bold">Six rules that stop most scams</h2>
+      <h2 className="text-xl font-bold">6 rules that stop most scams</h2>
       <ol className="mt-3 grid gap-1">
         {CHECKLIST.map((item, index) => (
           <li key={item.title} className="flex gap-3 border-b border-line py-3 last:border-0">
@@ -230,7 +230,7 @@ function Refill() {
         ))}
       </span>
       <p className="min-w-0 flex-1 text-sm">
-        {done ? "Hearts refilled. Back to the game." : full ? "Your hearts are full." : "Read all six? Refill your hearts and keep playing."}
+        {done ? "Hearts are back. Go and play!" : full ? "Your hearts are full." : "Done reading all 6? Get your hearts back."}
       </p>
       {done ? (
         <Link href="/" className="btn btn-primary px-5" style={{ width: "auto", minHeight: 46 }}>
@@ -294,7 +294,7 @@ function ReportLines() {
       </ul>
       <button type="button" className="btn btn-soft mt-4" onClick={share}>
         {shared ? <Check size={18} aria-hidden="true" /> : navigatorCanShare() ? <Share2 size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-        {shared === "copied" ? "Copied. Paste it in your family group." : shared === "shared" ? "Shared. Thank you." : "Share these tips with family"}
+        {shared === "copied" ? "Copied! Paste it in your family WhatsApp group." : shared === "shared" ? "Shared. Thank you!" : "Share these tips with family"}
       </button>
     </section>
   );

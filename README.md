@@ -27,8 +27,8 @@ Open http://localhost:3000 in a phone browser, or in a narrow desktop window. No
 
 CloScam is a game. You play ten levels, each one a real kind of Ghana mobile money scam on a safe fake phone.
 
-- `/` the level map: your rank, XP bar, stars and hearts, the next level to play, the ten levels on a path, and two bonus levels (a live security call and locking your WhatsApp).
-- `/drills/[id]` a level. Each scam shows up the way it really comes: a WhatsApp chat, a text message, a phone call, a USSD menu, a pay pop-up, or a person at a mobile money stall. A 60-second clock runs. You pick A, B or C, or tap Cancel or Hang up on the scam screen itself. Big text and buttons, plain words. Read it reads the scene out loud. Help shows the warning signs but caps you at 2 stars. Answer safely to clear the level and win stars and XP; get caught and you lose a heart. Three safe answers in a row win a heart back.
+- `/` the level map: your rank, points bar, stars and hearts, the next level to play, the ten levels on a path, and two bonus levels (a live security call and locking your WhatsApp).
+- `/drills/[id]` a level. Each scam shows up the way it really comes: a WhatsApp chat, a text message, a phone call, a USSD menu, a pay pop-up, or a person at a mobile money stall. A 60-second clock runs. You pick A, B or C, or tap Cancel or Hang up on the scam screen itself. Big text and buttons, plain words. Read it reads the scene out loud. Help shows the warning signs but caps you at 2 stars. Answer safely to clear the level and win stars and points; get caught and you lose a heart. Three safe answers in a row win a heart back.
 - `/score` trophies: your rank (New eyes, Sharp eyes, Scam spotter, Scam buster, MoMo guardian), six trophies, every level with its stars, and a button to challenge a friend.
 - `/toolkit` check a message you are unsure about (it runs only in the browser), six rules, tap-to-call report lines and sources. Out of hearts? Read the six rules here to refill them.
 - `/call` and `/protect` the two bonus levels.
