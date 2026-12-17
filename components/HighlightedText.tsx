@@ -42,7 +42,7 @@ export function FlagList({ report }: { report: FlagReport }) {
   return (
     <ul className="mt-3 grid gap-2">
       {report.labels.map((label) => (
-        <li key={label.id} className="rounded-xl bg-[#f6f1e8] px-3 py-2 text-sm">
+        <li key={label.id} className="rounded-xl bg-mark px-3 py-2 text-sm">
           <span className="font-bold">{label.label}.</span> {label.detail}
         </li>
       ))}

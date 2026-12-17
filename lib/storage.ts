@@ -34,12 +34,16 @@ export function readProgress(): Progress {
   }
 }
 
-export function recordFirstTry(id: string, correct: boolean): void {
+export function recordFirstTry(
+  id: string,
+  correct: boolean,
+  extra: { secondsLeft?: number; hint?: boolean } = {},
+): void {
   const progress = readProgress();
   if (progress.results[id]) {
     return;
   }
-  progress.results[id] = { correct, at: new Date().toISOString() };
+  progress.results[id] = { correct, at: new Date().toISOString(), ...extra };
   window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
   window.dispatchEvent(new Event(PROGRESS_EVENT));
 }
@@ -48,7 +52,10 @@ export function clearProgress(): void {
   window.localStorage.removeItem(PROGRESS_KEY);
   window.localStorage.removeItem(PROTECT_STEPS_KEY);
   window.localStorage.removeItem(PROTECT_KEY);
+  window.localStorage.removeItem(CALL_KEY);
+  window.localStorage.removeItem(REFILL_KEY);
   window.dispatchEvent(new Event(PROGRESS_EVENT));
+  window.dispatchEvent(new Event(REFILL_EVENT));
   window.dispatchEvent(new Event(EXTRA_EVENT));
 }
 
@@ -239,4 +246,48 @@ export function useExtras(): { call: boolean | null; protect: boolean } {
     }
   }
   return { call, protect: protectRaw === "done" };
+}
+
+const REFILL_KEY = "closcam-refills";
+const REFILL_EVENT = "closcam-refill";
+
+/** Times the player refilled their hearts by reading the six rules. */
+export function readRefills(): string[] {
+  if (!canUseBrowser()) return [];
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(REFILL_KEY) ?? "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordRefill(): void {
+  const refills = [...readRefills(), new Date().toISOString()];
+  window.localStorage.setItem(REFILL_KEY, JSON.stringify(refills));
+  window.dispatchEvent(new Event(REFILL_EVENT));
+}
+
+function subscribeRefill(onStoreChange: () => void) {
+  window.addEventListener(REFILL_EVENT, onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener(REFILL_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
+}
+
+export function useRefills(): string[] {
+  const raw = useSyncExternalStore(
+    subscribeRefill,
+    () => window.localStorage.getItem(REFILL_KEY) ?? "",
+    () => "",
+  );
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
 }

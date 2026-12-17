@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/nunito/latin-700.css";
-import "@fontsource/nunito/latin-800.css";
-import "@fontsource/source-sans-3/latin-400.css";
-import "@fontsource/source-sans-3/latin-600.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/outfit/latin-400.css";
+import "@fontsource/outfit/latin-500.css";
+import "@fontsource/outfit/latin-600.css";
+import "@fontsource/outfit/latin-700.css";
+import "@fontsource/space-grotesk/latin-500.css";
+import "@fontsource/space-grotesk/latin-700.css";
 import "./globals.css";
 import { PressSound } from "@/components/PressSound";
 
@@ -13,12 +14,12 @@ export const metadata: Metadata = {
     template: "%s - CloScam",
   },
   description:
-    "An in-app training simulator that walks Ghana mobile money users through realistic scam texts, chats and calls. No real messages. No personal data.",
+    "CloScam is a game that trains you to spot mobile money scams: ten levels of fake scams from real Ghana alerts, played on a safe fake phone. Nothing real is sent.",
   applicationName: "CloScam",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1a1d21",
+  themeColor: "#f2f6f5",
   width: "device-width",
   initialScale: 1,
 };

@@ -1,36 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
-import { SiteFooter } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Credits",
 };
 
+const ITEMS = [
+  { name: "Outfit", by: "Rodrigo Fuenzalida", license: "SIL Open Font License", href: "https://fonts.google.com/specimen/Outfit" },
+  { name: "Space Grotesk", by: "Florian Karsten", license: "SIL Open Font License", href: "https://fonts.google.com/specimen/Space+Grotesk" },
+  { name: "Lucide icons", by: "the Lucide contributors", license: "ISC License", href: "https://lucide.dev" },
+];
+
 export default function CreditsPage() {
   return (
     <PageShell>
-      <h1>Credits</h1>
-      <p className="mt-4">
-        <a className="underline" href="https://community.spline.design/file/5209eac0-5eb0-4577-9f00-402a1561c0cf">
-          iPhone Mockup
-        </a>{" "}
-        by vexus,{" "}
-        <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">
-          CC BY 4.0
-        </a>
-        .
-      </p>
-      <p className="mt-3">
+      <p className="sticker mt-2">Credits</p>
+      <h1 className="mt-3 text-[30px] font-bold">Made with open tools</h1>
+      <ul className="mt-6 grid gap-3">
+        {ITEMS.map((item) => (
+          <li key={item.name} className="lift px-4 py-3">
+            <a className="font-semibold text-green underline" href={item.href}>
+              {item.name}
+            </a>
+            <span className="block text-sm text-muted">
+              By {item.by}. {item.license}.
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-sm text-muted">
         <a className="underline" href="https://osebow.com">
           Osebow
         </a>{" "}
-        by Cecil Anglow. Community fraud database. CloScam does not read it.
+        by Cecil Anglow keeps a community fraud database. CloScam does not read it.
       </p>
-      <p className="mt-6 text-sm">
-        <Link href="/">Home</Link>
+      <p className="mt-6">
+        <Link href="/" className="btn-ghost">
+          Back home
+        </Link>
       </p>
-      <SiteFooter />
     </PageShell>
   );
 }

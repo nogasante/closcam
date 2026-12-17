@@ -1,3 +1,4 @@
+import { communityOn, hiddenResponse } from "@/lib/features";
 import { generateObject } from "ai";
 import { z } from "zod";
 import { assessRules, extractHosts, extractNumbers, higherRisk, type CheckFlag, type Risk } from "@/lib/check/assess";
@@ -82,6 +83,7 @@ function withCommunity(
 }
 
 export async function POST(request: Request) {
+  if (!communityOn()) return hiddenResponse();
   if (limited(request)) {
     return Response.json({ error: "Too many checks. Wait a minute and try again." }, { status: 429 });
   }

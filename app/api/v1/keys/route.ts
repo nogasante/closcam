@@ -1,3 +1,4 @@
+import { communityOn, hiddenResponse } from "@/lib/features";
 import { issueApiKey } from "@/lib/community/store";
 
 export const runtime = "nodejs";
@@ -5,6 +6,7 @@ export const runtime = "nodejs";
 const buckets = new Map<string, { count: number; reset: number }>();
 
 export async function POST(request: Request) {
+  if (!communityOn()) return hiddenResponse();
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const now = Date.now();
   const bucket = buckets.get(ip);
