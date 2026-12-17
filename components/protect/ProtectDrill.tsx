@@ -69,7 +69,7 @@ export function ProtectDrill() {
     <ConsoleFrame
       kicker="Bonus level"
       title="Lock your WhatsApp"
-      brief="Most stolen WhatsApps start with a 6-digit code. Four quick steps show you how to keep yours safe."
+      brief="Most stolen WhatsApps start with a 6-digit code. Here’s how to keep yours."
       objective="Pick the safe move each time. Keep every code and PIN to yourself."
       flags={[]}
       progress={`${correctCount} of ${STEPS.length} steps done safely so far.`}

@@ -66,7 +66,7 @@ export function Toolkit() {
     <PageShell>
       <p className="sticker mt-2">Check</p>
       <h1 className="mt-3 text-[32px] leading-tight font-bold">Not sure about a message?</h1>
-      <p className="mt-2 text-[17px] text-muted">Paste it here and we’ll show you the warning signs. Plus 6 rules to remember, and who to call.</p>
+      <p className="mt-2 text-[17px] text-muted">Paste it here to see the warning signs.</p>
       <nav className="tab-bar -mx-4 mt-3 px-4" aria-label="Toolkit sections">
         {TABS.map((tab) => (
           <a key={tab.id} href={`#${tab.id}`} className={`tab-link ${active === tab.id ? "is-on" : ""}`}>

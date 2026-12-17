@@ -175,7 +175,7 @@ export function CallRoom() {
     <ConsoleFrame
       kicker="Bonus level"
       title="The fake security call"
-      brief="Someone calls saying they're from PulseLink security. They say they sent you a code to protect your account. The code really opens your WhatsApp on their phone."
+      brief="A caller says they're PulseLink security and asks for the code they sent you. That code opens your WhatsApp on their phone."
       objective="Hang up, or say no. Never read a code to a caller."
       flags={flags}
       progress={source ? `Caller line: ${source === "model" ? "model" : "scripted fallback"}.` : "Scripted fallback is always available."}

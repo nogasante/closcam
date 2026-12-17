@@ -107,7 +107,7 @@ function OutOfHearts({ scenario, level }: { scenario: Scenario; level: Level }) 
               <HeartCrack size={40} className="text-heart" aria-hidden="true" />
             </span>
             <h1 className="mt-4 text-[28px] leading-tight font-bold">Oh no, you’re out of hearts</h1>
-            <p className="mt-2 text-[17px] text-muted">Read these 6 rules and get all {MAX_HEARTS} hearts back.</p>
+            <p className="mt-2 text-[17px] text-muted">Read these 6 rules to get your hearts back.</p>
           </div>
           <ol className="mt-5 grid gap-3">
             {CHECKLIST.map((item, index) => (
@@ -121,7 +121,7 @@ function OutOfHearts({ scenario, level }: { scenario: Scenario; level: Level }) 
           </ol>
           <button type="button" className="btn btn-play mt-5 text-[18px]" onClick={() => recordRefill()}>
             <Heart size={20} className="fill-heart text-heart" aria-hidden="true" />
-            Done reading. Give me my hearts
+            Done. Give me my hearts
           </button>
         </div>
       </div>
@@ -274,13 +274,12 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
               <div className="grid gap-2.5">
                 {timeUp ? (
                   <p className="rounded-2xl bg-sun-wash px-3 py-2.5 text-[16px]" role="status">
-                    <span className="font-semibold">Time’s up!</span> Scammers rush you on purpose. Take your time, then choose.
+                    <span className="font-semibold">Time’s up!</span> Scammers rush you. Take your time.
                   </p>
                 ) : null}
                 {mounted && played === 0 && !timeUp && !hint ? (
                   <p className="rounded-2xl bg-sun-wash px-3 py-2.5 text-[15px] leading-snug">
-                    <span className="font-semibold">This is how the scam looks on a real phone.</span> Read it, then pick
-                    A, B or C. Tap Exit any time to leave.
+                    <span className="font-semibold">Just like a real phone.</span> Read it, then pick A, B or C.
                   </p>
                 ) : null}
                 {hint ? (
@@ -669,7 +668,7 @@ function InPersonScreen({ screen }: { screen: Extract<Screen, { channel: "inpers
       </div>
       <p className="mt-auto flex items-center gap-2 self-end rounded-2xl bg-card px-3 py-2 pt-2 text-[15px] font-semibold shadow-sm">
         <Smartphone size={18} className="text-green" aria-hidden="true" />
-        Your phone, with your MoMo money in it
+        Your phone, with your money in it
       </p>
     </div>
   );
@@ -748,7 +747,7 @@ function Result({
             </>
           )}
         </p>
-        {!correct ? <p className="mt-1 text-[14px] text-muted">Don’t worry, it’s pretend money. Nothing real was sent.</p> : null}
+        {!correct ? <p className="mt-1 text-[14px] text-muted">Relax, it’s pretend money.</p> : null}
       </div>
       <div className="grid gap-4 px-1 pt-4 pb-1">
         {!correct ? (
@@ -764,7 +763,7 @@ function Result({
           </p>
           <p className="mt-1 text-[19px] leading-snug font-bold">{scenario.lesson}</p>
           <Link href="/score#learned" className="mt-1.5 inline-block text-[14px] font-semibold text-green underline">
-            Saved to What you’ve learned
+            See all your lessons
           </Link>
         </div>
         <div>

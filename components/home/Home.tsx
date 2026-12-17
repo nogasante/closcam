@@ -101,8 +101,7 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
                 Can you spot the scam?
               </h1>
               <p className="mt-2 text-[17px] text-muted">
-                Practise on the same screens MoMo scams come on, with the words scammers in Ghana really use. It’s all
-                pretend, so no real money moves.
+                Practise on real MoMo scam screens. It’s all pretend.
               </p>
               <ul className="mt-4 grid grid-cols-3 gap-2" aria-label="The six ways scams reach you">
                 {(["whatsapp", "sms", "call", "ussd", "prompt", "inperson"] as const).map((channel) => (
@@ -114,9 +113,9 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
               </ul>
               <p className="mt-4 text-[15px] font-semibold text-muted">How to play</p>
               <ul className="mt-2 grid gap-3">
-                <Rule icon={Clock3} title="Pick A, B or C" text={`You get ${LEVEL_SECONDS} seconds. Take your time.`} />
+                <Rule icon={Clock3} title="Pick A, B or C" text={`${LEVEL_SECONDS} seconds each.`} />
                 <Rule icon={Heart} title={`${MAX_HEARTS} hearts`} text="Fall for a scam and you lose one." />
-                <Rule icon={Zap} title="Stuck?" text="Tap Help for the warning signs, or Read it to hear it out loud." />
+                <Rule icon={Zap} title="Stuck?" text="Tap Help, or Read it to hear it." />
               </ul>
               {next ? (
                 <Link href={`/drills/${next.id}`} className="btn btn-play mt-5" onClick={() => setConsent()}>
@@ -144,7 +143,7 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
                   <h2 id="hearts-title" className="text-xl font-bold">
                     You’re out of hearts
                   </h2>
-                  <p className="mt-1 text-muted">Read 6 quick safety rules to get all 3 back. You can still replay any level you’ve played.</p>
+                  <p className="mt-1 text-muted">Read 6 quick rules to get them back.</p>
                 </div>
               </div>
               <Link href="/toolkit#checklist" className="btn btn-primary mt-4">
@@ -181,7 +180,7 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
               <h2 id="done-title" className="mt-3 text-2xl font-bold">
                 {state.cleared === drills.length ? "Chale, nobody can scam you! Safe in every level." : "You've played every level."}
               </h2>
-              <p className="mt-1 text-muted">Play any level again for more stars, or try the 2 bonus levels below.</p>
+              <p className="mt-1 text-muted">Replay any level, or try a bonus level.</p>
               <Link href="/score" className="btn btn-primary mt-4">
                 See your trophies
                 <ArrowRight size={18} aria-hidden="true" />
@@ -216,14 +215,14 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
                 href="/call"
                 icon={PhoneCall}
                 title="The fake security call"
-                text="A caller talks to you live. Hang up before you give anything away."
+                text="Hang up before you give anything away."
                 state={!mounted || input.call === null ? "open" : input.call ? "safe" : "caught"}
               />
               <Bonus
                 href="/protect"
                 icon={Lock}
                 title="Lock your WhatsApp"
-                text="4 quick steps so nobody can steal your WhatsApp."
+                text="4 steps to keep your WhatsApp safe."
                 state={mounted && input.protect ? "safe" : "open"}
               />
             </div>
