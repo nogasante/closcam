@@ -53,7 +53,7 @@ export function ConsoleFrame({
               </div>
             </div>
             <div className="lift px-6 py-5">
-              <p className="font-semibold">Warning signs so far</p>
+              <p className="font-semibold">Warning signs</p>
               {flags.length > 0 ? (
                 <ul className="mt-3 grid gap-2.5">
                   {flags.map((flag, index) => (
@@ -72,7 +72,7 @@ export function ConsoleFrame({
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-muted">They show up here as the scam plays out.</p>
+                <p className="mt-2 text-sm text-muted">Tap Help on the phone to see them. They also show after you answer.</p>
               )}
             </div>
             <p className="px-1 text-sm text-muted">{progress}</p>

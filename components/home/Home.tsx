@@ -20,6 +20,12 @@ import {
 import { PageShell } from "@/components/PageShell";
 import { LEVEL_SECONDS, MAX_HEARTS, starsFor, BONUS_POINTS } from "@/lib/game";
 import { useGame } from "@/lib/useGame";
+import { CHANNEL_LABELS, getLevel } from "@/lib/levels";
+
+function channelOf(id: string): string | null {
+  const level = getLevel(id);
+  return level ? CHANNEL_LABELS[level.channel] : null;
+}
 import { setConsent, useConsent, useMounted } from "@/lib/storage";
 import type { Surface } from "@/lib/types";
 
@@ -33,7 +39,7 @@ export type HomeDrill = {
 
 /* Where each level sits across the map, in percent of the column width. */
 const ZIGZAG = [50, 70, 72, 56, 34, 28, 36, 58, 70, 50];
-const ROW = 156;
+const ROW = 172;
 
 const STATS = [
   { value: "24,124", label: "electronic fraud cases recorded in Ghana in 2025" },
@@ -98,14 +104,14 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
               <h1 id="intro-title" className="mt-3 text-[26px] leading-tight font-bold">
                 Spot the scam before the clock runs out.
               </h1>
-              <p className="mt-2 text-muted">
-                Ten fake mobile money scams, built from real Ghana alerts, play out on a safe fake phone. Nothing real is
-                ever sent.
+              <p className="mt-2 text-[17px] text-muted">
+                Ten mobile money scams from real Ghana alerts. Each one looks the way it really comes: WhatsApp, a text, a
+                call, a USSD menu, a pay pop-up, or a person. It is all pretend. Nothing real is sent.
               </p>
               <ul className="mt-4 grid gap-3">
-                <Rule icon={Clock3} title={`${LEVEL_SECONDS} seconds a level`} text="Scammers rush you. Answer calmly to win more stars." />
-                <Rule icon={Heart} title={`${MAX_HEARTS} hearts`} text="Getting caught costs a heart. Three safe answers in a row win one back." />
-                <Rule icon={Zap} title="Points and ranks" text="Every level earns points. Climb from New eyes to MoMo guardian." />
+                <Rule icon={Clock3} title="Pick A, B or C" text={`You have ${LEVEL_SECONDS} seconds. Stay calm to win more stars.`} />
+                <Rule icon={Heart} title={`${MAX_HEARTS} hearts`} text="Get scammed and you lose a heart." />
+                <Rule icon={Zap} title="Need help?" text="Tap Help to see the warning signs, or Read it to hear it out loud." />
               </ul>
             </motion.section>
           ) : null}
@@ -277,7 +283,10 @@ function LevelMap({
                   ))
                 : null}
             </span>
-            <span className="mt-0.5 rounded-md bg-card px-1.5 text-[13px] leading-tight font-semibold">{drill.title}</span>
+            <span className="mt-0.5 rounded-md bg-card px-1.5 text-[14px] leading-tight font-semibold">{drill.title}</span>
+            {channelOf(drill.id) ? (
+              <span className="mt-0.5 rounded-md bg-card px-1.5 text-[12px] text-muted">{channelOf(drill.id)}</span>
+            ) : null}
           </li>
         );
       })}

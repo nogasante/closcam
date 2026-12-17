@@ -6,7 +6,7 @@
 
 An in-app training simulator that walks Ghana mobile money users through realistic scam texts, chats and calls, scores their responses, and teaches the official red flags, without sending any real messages or collecting personal data.
 
-CloScam is a free, no-login trainer for a phone browser. People practise the channels they actually see: a chat, a text message, a call script, and a fake payment page. Every fake surface is marked SIMULATION / TRAINING / NOT AFFILIATED. Names inside the drills are fictional (PulsePay, SwiftBundle, GoldRise Daily). Official names appear only as citations on the sources and feedback screens.
+CloScam is a free, no-login trainer for a phone browser. People practise the channels they actually see: a WhatsApp chat, a text message, a phone call, a USSD menu, a pay pop-up and a person at a stall. It is built so anyone, from a child to an older person, can play: big text, three choices, and a Read it button. Every fake surface is marked SIMULATION / TRAINING / NOT AFFILIATED. Names inside the drills are fictional (PulsePay, SwiftBundle, GoldRise Daily). Official names appear only as citations on the sources and feedback screens.
 
 This is not the first scam-training app. It is a free trainer built for Ghana mobile money, using local official advisories and the channels people here get scammed on.
 
@@ -28,7 +28,7 @@ Open http://localhost:3000 in a phone browser, or in a narrow desktop window. No
 CloScam is a game. You play ten levels, each one a real kind of Ghana mobile money scam on a safe fake phone.
 
 - `/` the level map: your rank, XP bar, stars and hearts, the next level to play, the ten levels on a path, and two bonus levels (a live security call and locking your WhatsApp).
-- `/drills/[id]` a level. The scam plays out in a chat while a 45-second clock runs. You pick A, B, C or D (or type a reply). A hint shows the warning signs but caps you at 2 stars. Answer safely to clear the level and win stars and XP; get caught and you lose a heart. Three safe answers in a row win a heart back.
+- `/drills/[id]` a level. Each scam shows up the way it really comes: a WhatsApp chat, a text message, a phone call, a USSD menu, a pay pop-up, or a person at a mobile money stall. A 60-second clock runs. You pick A, B or C, or tap Cancel or Hang up on the scam screen itself. Big text and buttons, plain words. Read it reads the scene out loud. Help shows the warning signs but caps you at 2 stars. Answer safely to clear the level and win stars and XP; get caught and you lose a heart. Three safe answers in a row win a heart back.
 - `/score` trophies: your rank (New eyes, Sharp eyes, Scam spotter, Scam buster, MoMo guardian), six trophies, every level with its stars, and a button to challenge a friend.
 - `/toolkit` check a message you are unsure about (it runs only in the browser), six rules, tap-to-call report lines and sources. Out of hearts? Read the six rules here to refill them.
 - `/call` and `/protect` the two bonus levels.

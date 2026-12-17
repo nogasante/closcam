@@ -8,7 +8,7 @@ import { useGame } from "@/lib/useGame";
 import { useMounted } from "@/lib/storage";
 
 const NAV = [
-  { href: "/", label: "Levels", icon: Map, match: (path: string) => path === "/" || path.startsWith("/drills") || path === "/call" || path === "/protect" },
+  { href: "/", label: "Play", icon: Map, match: (path: string) => path === "/" || path.startsWith("/drills") || path === "/call" || path === "/protect" },
   { href: "/toolkit", label: "Check", icon: ScanSearch, match: (path: string) => path.startsWith("/toolkit") },
   { href: "/score", label: "Trophies", icon: Trophy, match: (path: string) => path === "/score" },
 ];

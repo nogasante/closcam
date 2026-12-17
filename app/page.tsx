@@ -1,5 +1,5 @@
 import { Home, type HomeDrill } from "@/components/home/Home";
-import { getRoom } from "@/lib/live/rooms";
+import { getLevel } from "@/lib/levels";
 import { getScenarios } from "@/lib/scenarios";
 
 export default function HomePage() {
@@ -7,7 +7,7 @@ export default function HomePage() {
     id: scenario.id,
     number: scenario.number,
     title: scenario.title,
-    brief: getRoom(scenario.id)?.brief ?? scenario.setup,
+    brief: getLevel(scenario.id)?.setup ?? scenario.setup,
     surfaces: scenario.surfaces,
   }));
   return <Home drills={drills} />;

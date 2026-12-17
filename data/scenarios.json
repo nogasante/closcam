@@ -7,7 +7,10 @@
       "title": "The cheap data seller",
       "headline": true,
       "difficulty": "medium",
-      "surfaces": ["chat", "payment_page"],
+      "surfaces": [
+        "chat",
+        "payment_page"
+      ],
       "setup": "A seller you do not know offers cheap data. They want the money sent to their number first. The redeem page comes after.",
       "steps": [
         {
@@ -65,7 +68,7 @@
         "The redeem site is not your network menu, and it asks for a PIN.",
         "After payment, the seller can block you and the bundle never arrives."
       ],
-      "lesson": "Cheap data that starts with you sending money is the scam.",
+      "lesson": "Cheap data that starts with you sending money is a scam.",
       "sources": [
         {
           "name": "CSA, Online shopping scam, Black Friday deals, 28 November 2025",
@@ -91,7 +94,9 @@
       "title": "The hijacked WhatsApp",
       "headline": true,
       "difficulty": "medium",
-      "surfaces": ["chat"],
+      "surfaces": [
+        "chat"
+      ],
       "setup": "This is Kofi's existing chat, with yesterday's messages. He is not writing from a new number. The wallet he names is not the line you save for him.",
       "steps": [
         {
@@ -139,7 +144,7 @@
         "055 111 4488 is not the saved line 024 318 2201, and the prefix is different.",
         "A takeover starts when someone forwards a registration code. The attacker then asks that person's contacts for money."
       ],
-      "lesson": "Call the number you already saved before you send money.",
+      "lesson": "Before you send money to a friend, call them on the number you saved.",
       "sources": [
         {
           "name": "CSA, Surge in WhatsApp Account Takeovers, 29 May 2024",
@@ -161,7 +166,10 @@
       "title": "The verification code trap",
       "headline": false,
       "difficulty": "easy",
-      "surfaces": ["chat", "sms"],
+      "surfaces": [
+        "chat",
+        "sms"
+      ],
       "setup": "Ama is already in your chats. She asks you to vote, and to return a code she says she sent. The text that arrives is a WhatsApp registration SMS in Chinese, because registration was started on a phone set to Chinese.",
       "steps": [
         {
@@ -209,7 +217,7 @@
         "The scammer started WhatsApp registration on a phone set to Chinese, so the SMS arrived in Chinese.",
         "Forwarding the code lets them open your account and ask your contacts for money."
       ],
-      "lesson": "Forwarding that registration code gives away the account.",
+      "lesson": "A code sent to your phone is a key. Never give it to anyone.",
       "sources": [
         {
           "name": "CSA, Surge in WhatsApp Account Takeovers, 29 May 2024",
@@ -235,7 +243,9 @@
       "title": "The prize call",
       "headline": false,
       "difficulty": "easy",
-      "surfaces": ["call"],
+      "surfaces": [
+        "call"
+      ],
       "setup": "Your phone rings from a number you do not know.",
       "steps": [
         {
@@ -275,7 +285,7 @@
         "No legitimate operator will ask for your PIN, password or OTP by phone, text, email or social media.",
         "Official advice warns about scam calls that ask you to send mobile money to receive a cash prize."
       ],
-      "lesson": "Real prizes do not start with a stranger asking you to send money or share your PIN.",
+      "lesson": "A real prize never asks you to pay a fee or tell your PIN.",
       "sources": [
         {
           "name": "CSA, Ways to Avoid Being a Victim of Mobile Money Fraud",
@@ -297,7 +307,9 @@
       "title": "Fake customer care wants your PIN",
       "headline": false,
       "difficulty": "medium",
-      "surfaces": ["call"],
+      "surfaces": [
+        "call"
+      ],
       "setup": "You get a call. The person says they are from PulsePay Care.",
       "steps": [
         {
@@ -337,7 +349,7 @@
         "Official care will not ask for your PIN or OTP by call, text, email or social media.",
         "The number may look local. That does not make the caller official."
       ],
-      "lesson": "A caller who asks for your PIN or a code is not real care.",
+      "lesson": "Real customer care never asks for your PIN or a code.",
       "sources": [
         {
           "name": "Bank of Ghana, Digital Fraud and the Cost of Ignorance, 7 October 2026",
@@ -363,7 +375,10 @@
       "title": "Upgrade your wallet limit",
       "headline": false,
       "difficulty": "easy",
-      "surfaces": ["call", "sms"],
+      "surfaces": [
+        "call",
+        "prompt"
+      ],
       "setup": "A caller says they can raise your wallet limit.",
       "steps": [
         {
@@ -413,7 +428,7 @@
         "A fee plus a request for PIN or OTP.",
         "A real operator will not ask for your PIN, OTP or any fee for this."
       ],
-      "lesson": "Nobody needs your PIN, OTP or a fee to \"upgrade\" your wallet.",
+      "lesson": "Read the menu before you type your PIN. If it says Send, you are sending.",
       "sources": [
         {
           "name": "MTN Help Center, Someone called to upgrade my limit. What should I do?, 25 November 2026",
@@ -431,7 +446,9 @@
       "title": "The too-good investment",
       "headline": false,
       "difficulty": "medium",
-      "surfaces": ["chat"],
+      "surfaces": [
+        "chat"
+      ],
       "setup": "You saw a short video on social media. Someone has now messaged you privately.",
       "steps": [
         {
@@ -480,7 +497,7 @@
         "Payment to a personal-looking wallet number, plus a request for a screenshot.",
         "Official investment alerts describe this pattern: social media ads, mobile money payments, and promised returns that never come."
       ],
-      "lesson": "If someone promises fast, no-risk money, or a job that starts with a fee, keep your money.",
+      "lesson": "Fast money with no risk is a trap. Keep your money.",
       "sources": [
         {
           "name": "CSA, Fraudulent Online Investment Schemes, 6 July 2026",
@@ -506,7 +523,10 @@
       "title": "I sent the money by mistake",
       "headline": false,
       "difficulty": "medium",
-      "surfaces": ["sms", "call"],
+      "surfaces": [
+        "sms",
+        "call"
+      ],
       "setup": "You receive an SMS, then a call, from a number you do not know.",
       "steps": [
         {
@@ -558,7 +578,7 @@
         "They want you to send money to a number, instead of using an official reversal.",
         "Even a real credit should not be sent on by you to a second number."
       ],
-      "lesson": "Do not send money because of an SMS. Check the official wallet.",
+      "lesson": "A text is not your wallet. Check your balance in the wallet menu.",
       "sources": [
         {
           "name": "CSA, Ways to Avoid Being a Victim of Mobile Money Fraud",
@@ -580,7 +600,9 @@
       "title": "The agent who wants your phone",
       "headline": false,
       "difficulty": "easy",
-      "surfaces": ["scene"],
+      "surfaces": [
+        "scene"
+      ],
       "setup": "You are at a kiosk to deposit money into your PulsePay wallet.",
       "steps": [
         {
@@ -617,7 +639,7 @@
         "Being asked to step away before you see a confirmation.",
         "Official advice is explicit: do not give your phone to an agent to do a transaction, and agents are not to ask for your PIN."
       ],
-      "lesson": "Keep your phone and your PIN, and wait for the official confirmation.",
+      "lesson": "Keep your phone in your hand. Only you type your PIN.",
       "sources": [
         {
           "name": "CSA, Ways to Avoid Being a Victim of Mobile Money Fraud",
@@ -631,7 +653,10 @@
       "title": "The unexpected payment prompt",
       "headline": false,
       "difficulty": "medium",
-      "surfaces": ["sms", "prompt"],
+      "surfaces": [
+        "sms",
+        "prompt"
+      ],
       "setup": "A prompt suddenly appears on your phone while you are not making a payment.",
       "steps": [
         {
@@ -681,7 +706,7 @@
         "The prompt is a payment out of your wallet, not a refund in.",
         "Official operators will not ask you to approve a prompt or share a PIN or OTP through a random SMS."
       ],
-      "lesson": "A refund that asks for your PIN is a withdrawal.",
+      "lesson": "If a box says Pay and you did not start it, press Cancel.",
       "sources": [
         {
           "name": "Bank of Ghana, Digital Fraud and the Cost of Ignorance, 7 October 2026",

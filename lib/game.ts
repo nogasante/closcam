@@ -5,7 +5,7 @@ import type { DrillResult } from "./types";
  * Everything here is worked out from saved first answers, so it never drifts.
  */
 
-export const LEVEL_SECONDS = 45;
+export const LEVEL_SECONDS = 60;
 export const MAX_HEARTS = 3;
 
 export type Rank = { name: string; min: number };
@@ -22,7 +22,7 @@ export const RANKS: Rank[] = [
 export function starsFor(result: DrillResult | undefined): number {
   if (!result || !result.correct) return 0;
   const left = result.secondsLeft ?? LEVEL_SECONDS;
-  let stars = left >= 30 ? 3 : left >= 15 ? 2 : 1;
+  let stars = left >= 30 ? 3 : left >= 10 ? 2 : 1;
   if (result.hint) stars = Math.min(stars, 2);
   return stars;
 }

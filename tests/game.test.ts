@@ -6,14 +6,14 @@ const at = (n: number) => `2026-12-17T10:00:${String(n).padStart(2, "0")}Z`;
 
 test("stars reward a calm answer and a hint caps them at two", () => {
   assert.equal(starsFor({ correct: true, at: at(1), secondsLeft: 40 }), 3);
-  assert.equal(starsFor({ correct: true, at: at(1), secondsLeft: 20 }), 2);
+  assert.equal(starsFor({ correct: true, at: at(1), secondsLeft: 15 }), 2);
   assert.equal(starsFor({ correct: true, at: at(1), secondsLeft: 3 }), 1);
   assert.equal(starsFor({ correct: true, at: at(1), secondsLeft: 40, hint: true }), 2);
   assert.equal(starsFor({ correct: false, at: at(1), secondsLeft: 40 }), 0);
 });
 
 test("points add a time bonus and give a little for trying", () => {
-  assert.equal(pointsFor({ correct: true, at: at(1), secondsLeft: 45 }), 190);
+  assert.equal(pointsFor({ correct: true, at: at(1), secondsLeft: 60 }), 220);
   assert.equal(pointsFor({ correct: false, at: at(1) }), 20);
   assert.equal(pointsFor(undefined), 0);
 });
