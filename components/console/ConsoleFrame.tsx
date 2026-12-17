@@ -87,10 +87,11 @@ export function CloseLevel() {
   return (
     <Link
       href="/"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-paper-2"
-      aria-label="Leave the level and go back to the map"
+      className="inline-flex h-12 min-w-11 shrink-0 flex-col items-center justify-center rounded-xl px-1 text-muted hover:bg-paper-2"
+      aria-label="Exit this level and go back to all levels"
     >
-      <X size={24} aria-hidden="true" />
+      <X size={22} aria-hidden="true" />
+      <span className="text-[11px] leading-none font-semibold">Exit</span>
     </Link>
   );
 }

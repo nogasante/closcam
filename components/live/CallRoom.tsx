@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, Phone, PhoneOff, Timer, Volume2 } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
@@ -246,6 +248,20 @@ export function CallRoom() {
                         The text is Chinese because registration started on a phone set to Chinese. In English it says not to share 382-194.
                       </p>
                     ) : null}
+                    <div className="mt-3 rounded-2xl border-2 border-sun bg-sun-wash px-4 py-3">
+                      <p className="text-[14px] font-semibold text-[#7a5600]">Lesson learned</p>
+                      <p className="mt-0.5 text-[17px] leading-snug font-bold">
+                        Never read a code to a caller. Real staff never ask for one, so just hang up.
+                      </p>
+                    </div>
+                    <div className="mt-3 grid gap-2">
+                      <Link href="/" className="btn btn-play">
+                        Back to all levels
+                      </Link>
+                      <button type="button" className="btn btn-soft" onClick={() => window.location.reload()}>
+                        Try the call again
+                      </button>
+                    </div>
                   </div>
                 ) : null}
               </div>

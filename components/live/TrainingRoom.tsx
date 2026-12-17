@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
+  BookOpenCheck,
   AlertTriangle,
   ArrowRight,
   BatteryMedium,
@@ -274,6 +275,12 @@ function LevelPlay({ level, scenario }: { level: Level; scenario: Scenario }) {
                 {timeUp ? (
                   <p className="rounded-2xl bg-sun-wash px-3 py-2.5 text-[16px]" role="status">
                     <span className="font-semibold">Time’s up!</span> Scammers rush you on purpose. Take your time, then choose.
+                  </p>
+                ) : null}
+                {mounted && played === 0 && !timeUp && !hint ? (
+                  <p className="rounded-2xl bg-sun-wash px-3 py-2.5 text-[15px] leading-snug">
+                    <span className="font-semibold">This is how the scam looks on a real phone.</span> Read it, then pick
+                    A, B or C. Tap Exit any time to leave.
                   </p>
                 ) : null}
                 {hint ? (
@@ -750,9 +757,15 @@ function Result({
             <p className="mt-0.5 text-[18px] leading-snug font-semibold">{level.goal}</p>
           </div>
         ) : null}
-        <div>
-          <p className="text-[15px] font-semibold text-muted">Remember this</p>
-          <p className="mt-1 text-[18px] leading-snug font-semibold">{scenario.lesson}</p>
+        <div className="rounded-2xl border-2 border-sun bg-sun-wash px-4 py-3">
+          <p className="flex items-center gap-1.5 text-[15px] font-semibold text-[#7a5600]">
+            <BookOpenCheck size={17} aria-hidden="true" />
+            Lesson learned
+          </p>
+          <p className="mt-1 text-[19px] leading-snug font-bold">{scenario.lesson}</p>
+          <Link href="/score#learned" className="mt-1.5 inline-block text-[14px] font-semibold text-green underline">
+            Saved to What you’ve learned
+          </Link>
         </div>
         <div>
           <p className="text-[15px] font-semibold text-muted">Warning signs</p>

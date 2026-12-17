@@ -96,15 +96,24 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
 
           {firstVisit ? (
             <motion.section className="lift px-5 py-5" aria-labelledby="intro-title" {...rise(0.05)}>
-              <p className="sticker">How to play</p>
+              <p className="sticker">Free · No sign-up · For all ages</p>
               <h1 id="intro-title" className="mt-3 text-[26px] leading-tight font-bold">
                 Can you spot the scam?
               </h1>
               <p className="mt-2 text-[17px] text-muted">
-                Ten MoMo scams that really happen in Ghana, on WhatsApp, text, calls and more. Your job: stay safe.
-                It’s all pretend, so no real money moves.
+                Practise on the same screens MoMo scams come on, with the words scammers in Ghana really use. It’s all
+                pretend, so no real money moves.
               </p>
-              <ul className="mt-4 grid gap-3">
+              <ul className="mt-4 grid grid-cols-3 gap-2" aria-label="The six ways scams reach you">
+                {(["whatsapp", "sms", "call", "ussd", "prompt", "inperson"] as const).map((channel) => (
+                  <li key={channel} className="flex flex-col items-center gap-1.5 rounded-2xl bg-paper px-1 py-2.5 text-center">
+                    <ChannelIcon channel={channel} size={36} />
+                    <span className="text-[13px] leading-tight font-semibold">{CHANNEL_LABELS[channel]}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[15px] font-semibold text-muted">How to play</p>
+              <ul className="mt-2 grid gap-3">
                 <Rule icon={Clock3} title="Pick A, B or C" text={`You get ${LEVEL_SECONDS} seconds. Take your time.`} />
                 <Rule icon={Heart} title={`${MAX_HEARTS} hearts`} text="Fall for a scam and you lose one." />
                 <Rule icon={Zap} title="Stuck?" text="Tap Help for the warning signs, or Read it to hear it out loud." />
@@ -185,9 +194,15 @@ export function Home({ drills }: { drills: HomeDrill[] }) {
               <h2 id="map-title" className="text-xl font-bold">
                 All levels
               </h2>
-              <p className="game text-sm text-muted">
-                {tried} of {drills.length} played
-              </p>
+              {tried > 0 ? (
+                <Link href="/score#learned" className="text-sm font-semibold text-green underline">
+                  {tried} {tried === 1 ? "lesson" : "lessons"} learned
+                </Link>
+              ) : (
+                <p className="game text-sm text-muted">
+                  {tried} of {drills.length} played
+                </p>
+              )}
             </div>
             <LevelMap drills={drills} results={results} nextId={next?.id ?? null} />
           </section>

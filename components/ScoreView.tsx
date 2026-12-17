@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import { MAX_HEARTS, RANKS, starsFor } from "@/lib/game";
 import { getScenarios } from "@/lib/scenarios";
-import { getLevel } from "@/lib/levels";
 import { clearProgress, useMounted } from "@/lib/storage";
 import { useGame } from "@/lib/useGame";
 import { PageShell } from "./PageShell";
@@ -139,21 +138,19 @@ export function ScoreView({ total }: { total: number }) {
           </section>
         </div>
 
-        <section className="lift px-4 py-5 sm:px-5" aria-labelledby="list-title">
+        <section id="learned" className="lift scroll-mt-24 px-4 py-5 sm:px-5" aria-labelledby="list-title">
           <div className="flex items-baseline justify-between px-1">
             <h2 id="list-title" className="text-xl font-bold">
-              Your levels
+              What you’ve learned
             </h2>
             <p className="game text-sm text-muted">
-              {cleared} safe · {played} of {total} played
+              {played} of {total} lessons
             </p>
           </div>
           <ul className="mt-4 grid gap-2">
             {scenarios.map((scenario) => {
               const result = results[scenario.id];
               const levelStars = starsFor(result);
-              const level = getLevel(scenario.id);
-              const safe = level?.goal ?? scenario.lesson;
               const nodeState = result ? (result.correct ? "is-safe" : "is-caught") : "";
               return (
                 <li key={scenario.id}>
@@ -174,11 +171,11 @@ export function ScoreView({ total }: { total: number }) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{scenario.title}</span>
-                      {result && !result.correct ? (
-                        <span className="mt-0.5 block text-sm leading-snug text-muted">Next time: {safe}</span>
-                      ) : !result ? (
-                        <span className="block text-sm text-muted">Not played yet</span>
-                      ) : null}
+                      {result ? (
+                        <span className="mt-0.5 block text-[15px] leading-snug">{scenario.lesson}</span>
+                      ) : (
+                        <span className="block text-sm text-muted">Play it to unlock this lesson</span>
+                      )}
                     </span>
                     {result ? (
                       <span className="flex shrink-0 gap-0.5" aria-label={`${levelStars} of 3 stars`}>
