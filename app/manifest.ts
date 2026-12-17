@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "CloScam",
     short_name: "CloScam",
     description:
-      "Scammers rush you. Practise the pause on ten fake mobile money scams. Nothing real is sent.",
+      "A game that trains you to spot mobile money scams. Ten levels of fake scams, nothing real is sent.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5f0e6",
-    theme_color: "#2b45e8",
+    background_color: "#f2f6f5",
+    theme_color: "#0f5257",
     lang: "en",
   };
 }

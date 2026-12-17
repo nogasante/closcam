@@ -219,7 +219,7 @@ export const ROOMS: Room[] = [
       },
       {
         id: "call",
-        label: "Call 024 318 2201, the line I already save for Kofi",
+        label: "Call 024 318 2201, the line I already saved for Kofi",
         correct: true,
         follow: [
           {

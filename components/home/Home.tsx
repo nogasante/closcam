@@ -4,23 +4,23 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
+  BookOpenCheck,
   Check,
-  CreditCard,
+  Clock3,
+  Heart,
   Lock,
-  MessageCircle,
-  MessageSquare,
-  Pause,
   PhoneCall,
-  ScanSearch,
-  Smartphone,
-  Store,
+  Play,
+  ShieldCheck,
+  Star,
+  X,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
-import { SiteFooter, Brand } from "@/components/SiteHeader";
-import { CountUp } from "@/components/motion/CountUp";
-import { HeroPhone } from "@/components/landing/HeroPhone";
-import { RoomArt } from "@/components/phone/RoomArt";
-import { setConsent, useExtras, useMounted, useProgress, useProtectSteps } from "@/lib/storage";
+import { PageShell } from "@/components/PageShell";
+import { LEVEL_SECONDS, MAX_HEARTS, starsFor, BONUS_POINTS } from "@/lib/game";
+import { useGame } from "@/lib/useGame";
+import { setConsent, useConsent, useMounted } from "@/lib/storage";
 import type { Surface } from "@/lib/types";
 
 export type HomeDrill = {
@@ -31,325 +31,337 @@ export type HomeDrill = {
   surfaces: Surface[];
 };
 
-const RANKS = [
-  { name: "New", xp: 0 },
-  { name: "Spotter", xp: 100 },
-  { name: "Careful", xp: 300 },
-  { name: "Sharp", xp: 600 },
-  { name: "Closer", xp: 1000 },
-];
+/* Where each level sits across the map, in percent of the column width. */
+const ZIGZAG = [50, 70, 72, 56, 34, 28, 36, 58, 70, 50];
+const ROW = 156;
 
-const SURFACE_ICON: Record<Surface, LucideIcon> = {
-  chat: MessageCircle,
-  sms: MessageSquare,
-  call: PhoneCall,
-  payment_page: CreditCard,
-  scene: Store,
-  prompt: Smartphone,
-};
-
-const SURFACE_WORD: Record<Surface, string> = {
-  chat: "Chat",
-  sms: "Text",
-  call: "Call",
-  payment_page: "Pay page",
-  scene: "In person",
-  prompt: "Prompt",
-};
-
-const HOW = [
-  {
-    title: "A fake scam lands",
-    text: "A chat, a text or a call plays out on a fake phone. Every one is built from a real Ghana alert.",
-  },
-  {
-    title: "The clock rushes you",
-    text: "Scammers win on speed. Press Wait first to stop the clock and see the warning signs.",
-  },
-  {
-    title: "You pick, it plays out",
-    text: "Choose a reply and watch what happens next. A wrong move costs training cedis, never real ones.",
-  },
+const STATS = [
+  { value: "24,124", label: "electronic fraud cases recorded in Ghana in 2025" },
+  { value: "GH¢37m", label: "at risk in payment services in 2025" },
+  { value: "187", label: "WhatsApp takeover reports by April 2024" },
 ];
 
 export function Home({ drills }: { drills: HomeDrill[] }) {
   const reduce = useReducedMotion();
   const mounted = useMounted();
-  const progress = useProgress();
-  const extras = useExtras();
-  const protect = useProtectSteps();
+  const consent = useConsent();
+  const { input, state } = useGame(drills.length);
 
-  const results = mounted ? progress.results : {};
+  const results = mounted ? input.results : {};
   const tried = drills.filter((drill) => results[drill.id]).length;
-  const safe = drills.filter((drill) => results[drill.id]?.correct).length;
-  const xp = Object.values(results).reduce((sum, item) => sum + (item.correct ? 100 : 40), 0);
-  const rank = [...RANKS].reverse().find((item) => xp >= item.xp)?.name ?? "New";
   const next = drills.find((drill) => !results[drill.id]) ?? null;
-  const protectDone = mounted ? ["p-pin", "p-code", "p-call", "p-recover"].filter((id) => protect[id]).length : 0;
-  const startHref = next ? `/drills/${next.id}` : "/score";
-  const startLabel = tried === 0 ? "Start drill 1" : next ? `Continue with drill ${next.number}` : "See your results";
+  const hearts = mounted ? state.hearts : MAX_HEARTS;
+  const xp = mounted ? state.xp : 0;
+  const outOfHearts = hearts === 0 && next !== null;
+  const firstVisit = mounted && tried === 0 && !consent;
 
-  const rise = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 14 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.45, delay, ease: [0.2, 0.8, 0.2, 1] as const },
-        };
+  const rise = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: reduce ? 0 : 0.4, delay: reduce ? 0 : delay, ease: [0.2, 0.8, 0.2, 1] as const },
+  });
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="nav-frost sticky top-0">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 lg:px-8">
-          <Brand />
-          <nav className="flex items-center gap-1" aria-label="Main">
-            <a href="#drills" className="nav-link">
-              Drills
-            </a>
-            <Link href="/toolkit" className="nav-link">
-              Toolkit
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <main id="content" className="flex-1">
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-10 pb-16 lg:grid-cols-[1.15fr_1fr] lg:px-8 lg:pt-16 lg:pb-24">
-          <div>
-            <motion.p className="sticker" {...rise(0)}>
-              <Pause size={14} strokeWidth={3} aria-hidden="true" />
-              Mobile money scam practice, made in Ghana
-            </motion.p>
-            <motion.h1 className="t-display mt-6" {...rise(0.05)}>
-              <span className="block">Scammers</span>
-              <span className="block">rush you.</span>
-              <span className="marker">Wait first.</span>
-            </motion.h1>
-            <motion.p className="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" {...rise(0.1)}>
-              CloScam drops you into ten fake scams on a fake phone, so the first time you meet one is not the time it
-              costs you. It takes about ten minutes.
-            </motion.p>
-            <motion.div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" {...rise(0.15)}>
-              <Link href={startHref} className="btn btn-primary sm:w-auto sm:px-7" onClick={() => setConsent()}>
-                {startLabel}
-                <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link href="/toolkit" className="btn btn-secondary sm:w-auto sm:px-6">
-                <ScanSearch size={18} aria-hidden="true" />
-                Check a real message
-              </Link>
-            </motion.div>
-            <motion.ul className="mt-8 grid gap-2 text-[15px] sm:grid-cols-3 sm:gap-4" {...rise(0.2)}>
-              {["Every scam here is fake", "Never type a real PIN", "Not a bank or network"].map((text) => (
-                <li key={text} className="flex items-center gap-2 font-semibold">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-safe text-white">
-                    <Check size={13} strokeWidth={3} aria-hidden="true" />
-                  </span>
-                  {text}
-                </li>
-              ))}
-            </motion.ul>
-          </div>
-          <div className="relative py-4">
-            <div className={reduce ? "" : "hero-float"} style={reduce ? { transform: "rotate(-3deg)" } : undefined}>
-              <HeroPhone />
-            </div>
-            <p className="sticker absolute top-6 right-2 rotate-6 bg-card sm:right-10">Drill 3 of 10</p>
-          </div>
-        </section>
-
-        {tried > 0 ? (
-          <section className="mx-auto w-full max-w-6xl px-4 pb-12 lg:px-8" aria-label="Your progress">
-            <div className="lift grid gap-5 px-5 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-7">
+    <PageShell wide>
+      <div className="mx-auto grid max-w-lg gap-5 lg:max-w-none lg:grid-cols-[380px_1fr] lg:items-start lg:gap-10">
+        {/* Left column: who you are and why it matters */}
+        <div className="grid gap-5 lg:sticky lg:top-24">
+          <motion.section className="card-teal px-5 py-5" aria-label="Your rank" {...rise(0)}>
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="eyebrow">Your progress</p>
-                <p className="display mt-1 text-2xl font-extrabold">
-                  {tried === drills.length ? "All ten done." : `${tried} of ${drills.length} done.`} {safe} stayed safe.
-                </p>
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="hw-track flex-1" aria-hidden="true">
-                    <motion.div
-                      className="hw-fill"
-                      initial={reduce ? false : { width: 0 }}
-                      animate={{ width: `${(tried / drills.length) * 100}%` }}
-                      transition={{ duration: reduce ? 0 : 0.7 }}
-                    />
-                  </div>
-                  <p className="mono shrink-0 text-sm">
-                    <CountUp to={xp} /> XP · {rank}
-                  </p>
+                <p className="game text-xs tracking-[0.14em] text-[#b9dcd4] uppercase">Your rank</p>
+                <p className="mt-1 text-2xl font-bold">{mounted ? state.rank.name : "New eyes"}</p>
+              </div>
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/12">
+                <ShieldCheck size={30} className="text-mint" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              <div className="xp-track flex-1" aria-hidden="true">
+                <span className="xp-fill" style={{ width: `${(mounted ? state.rankProgress : 0) * 100}%` }} />
+              </div>
+              <p className="game shrink-0 text-sm">
+                {xp}
+                {mounted && state.nextRank ? ` / ${state.nextRank.min}` : ""} XP
+              </p>
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <MiniStat icon={Star} value={`${mounted ? state.stars : 0}/${drills.length * 3}`} label="stars" />
+              <MiniStat icon={Check} value={`${mounted ? state.cleared : 0}/${drills.length}`} label="safe" />
+              <MiniStat icon={Heart} value={`${hearts}/${MAX_HEARTS}`} label="hearts" />
+            </div>
+          </motion.section>
+
+          {firstVisit ? (
+            <motion.section className="lift px-5 py-5" aria-labelledby="intro-title" {...rise(0.05)}>
+              <p className="sticker">How to play</p>
+              <h1 id="intro-title" className="mt-3 text-[26px] leading-tight font-bold">
+                Spot the scam before the clock runs out.
+              </h1>
+              <p className="mt-2 text-muted">
+                Ten fake mobile money scams, built from real Ghana alerts, play out on a safe fake phone. Nothing real is
+                ever sent.
+              </p>
+              <ul className="mt-4 grid gap-3">
+                <Rule icon={Clock3} title={`${LEVEL_SECONDS} seconds a level`} text="Scammers rush you. Answer calmly to win more stars." />
+                <Rule icon={Heart} title={`${MAX_HEARTS} hearts`} text="Getting caught costs a heart. Three safe answers in a row win one back." />
+                <Rule icon={Zap} title="Points and ranks" text="Every level earns points. Climb from New eyes to MoMo guardian." />
+              </ul>
+            </motion.section>
+          ) : null}
+
+          <motion.section className="lift hidden px-5 py-5 lg:block" aria-labelledby="why-title" {...rise(0.1)}>
+            <WhyItMatters />
+          </motion.section>
+        </div>
+
+        {/* Right column: the game */}
+        <div className="grid gap-5">
+          {outOfHearts ? (
+            <motion.section className="lift border-2 border-heart/30 px-5 py-5" aria-labelledby="hearts-title" {...rise(0.05)}>
+              <div className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-danger-wash">
+                  <Heart size={24} className="text-heart" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 id="hearts-title" className="text-xl font-bold">
+                    You are out of hearts
+                  </h2>
+                  <p className="mt-1 text-muted">Read the six safety rules to refill all three. You can still replay any level.</p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <Link href={startHref} className="btn btn-primary sm:w-auto sm:px-6">
-                  {next ? `Drill ${next.number}` : "Results"}
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-                {next ? (
-                  <Link href="/score" className="btn btn-secondary sm:w-auto sm:px-5">
-                    Results so far
-                  </Link>
-                ) : null}
+              <Link href="/toolkit#checklist" className="btn btn-primary mt-4">
+                <BookOpenCheck size={18} aria-hidden="true" />
+                Read the rules and refill
+              </Link>
+            </motion.section>
+          ) : next ? (
+            <motion.section className="lift overflow-hidden" aria-labelledby="next-title" {...rise(0.05)}>
+              <div className="flex items-center gap-4 px-5 pt-5">
+                <span className="level-node is-next" aria-hidden="true">
+                  {next.number}
+                </span>
+                <div className="min-w-0">
+                  <p className="game text-xs tracking-[0.14em] text-muted uppercase">
+                    {tried === 0 ? "Start here" : "Continue"} · Level {next.number} of {drills.length}
+                  </p>
+                  <h2 id="next-title" className="mt-1 text-xl leading-tight font-bold">
+                    {next.title}
+                  </h2>
+                </div>
               </div>
+              <p className="px-5 pt-3 text-muted">{next.brief}</p>
+              <div className="px-5 pt-4 pb-5">
+                <Link href={`/drills/${next.id}`} className="btn btn-play" onClick={() => setConsent()}>
+                  <Play size={18} className="fill-current" aria-hidden="true" />
+                  {tried === 0 ? "Play level 1" : `Play level ${next.number}`}
+                </Link>
+              </div>
+            </motion.section>
+          ) : (
+            <motion.section className="lift px-5 py-5" aria-labelledby="done-title" {...rise(0.05)}>
+              <p className="sticker">All ten levels played</p>
+              <h2 id="done-title" className="mt-3 text-2xl font-bold">
+                {state.cleared === drills.length ? "Untouchable. You stayed safe in every level." : "Every level played."}
+              </h2>
+              <p className="mt-1 text-muted">Replay any level for more stars, or try the two bonus levels below.</p>
+              <Link href="/score" className="btn btn-primary mt-4">
+                See your trophies
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </motion.section>
+          )}
+
+          <section className="lift px-3 pt-5 pb-3 sm:px-5" aria-labelledby="map-title">
+            <div className="flex items-baseline justify-between px-2">
+              <h2 id="map-title" className="text-xl font-bold">
+                The ten levels
+              </h2>
+              <p className="game text-sm text-muted">
+                {tried}/{drills.length} played
+              </p>
+            </div>
+            <LevelMap drills={drills} results={results} nextId={next?.id ?? null} />
+          </section>
+
+          <section aria-labelledby="bonus-title">
+            <h2 id="bonus-title" className="px-1 text-xl font-bold">
+              Bonus levels
+            </h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Bonus
+                href="/call"
+                icon={PhoneCall}
+                title="The security call"
+                text="A fake caller talks back. Hang up before you give anything away."
+                state={!mounted || input.call === null ? "open" : input.call ? "safe" : "caught"}
+              />
+              <Bonus
+                href="/protect"
+                icon={Lock}
+                title="Lock your WhatsApp"
+                text="Four quick steps that stop an account takeover."
+                state={mounted && input.protect ? "safe" : "open"}
+              />
             </div>
           </section>
-        ) : null}
 
-        <section className="ink-band" aria-labelledby="how-title">
-          <div className="mx-auto w-full max-w-6xl px-4 py-16 lg:px-8 lg:py-20">
-            <p className="eyebrow">How it works</p>
-            <h2 id="how-title" className="mt-2 max-w-2xl text-3xl sm:text-4xl">
-              A scam is a race. The safe move is to stop running.
-            </h2>
-            <ol className="mt-10 grid gap-8 md:grid-cols-3">
-              {HOW.map((step, index) => (
-                <li key={step.title} className="border-t-2 border-[#f5f0e6]/30 pt-5">
-                  <span className="mono text-sm text-sun">0{index + 1}</span>
-                  <h3 className="mt-2 text-xl font-extrabold">{step.title}</h3>
-                  <p className="mt-2 text-muted">{step.text}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-12 grid gap-6 border-t-2 border-[#f5f0e6]/30 pt-8 sm:grid-cols-3">
-              <Stat value={24124} label="electronic fraud incidents recorded in Ghana in 2025" />
-              <Stat value={37} prefix="GH¢" suffix="m" label="value at risk in the payment services sector, 2025" />
-              <Stat value={187} label="WhatsApp takeover reports by April 2024" />
-            </div>
-            <p className="mt-4 text-sm text-muted">
-              <Link href="/toolkit#sources" className="underline">
-                Where these numbers come from
-              </Link>
-            </p>
-          </div>
-        </section>
+          <section className="lift px-5 py-5 lg:hidden" aria-labelledby="why-title-m">
+            <WhyItMatters headingId="why-title-m" />
+          </section>
 
-        <section id="drills" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pt-16 lg:px-8" aria-labelledby="drills-title">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">The ten drills</p>
-              <h2 id="drills-title" className="mt-2 text-3xl sm:text-4xl">
-                Meet each scam here first.
-              </h2>
-            </div>
-            <p className="max-w-sm text-muted">Any order works. Your first answer in each drill is the one that counts.</p>
-          </div>
-          <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {drills.map((drill) => {
-              const result = results[drill.id];
-              const state = result ? (result.correct ? "safe" : "caught") : next?.id === drill.id ? "next" : "open";
-              return (
-                <li key={drill.id}>
-                  <Link
-                    href={`/drills/${drill.id}`}
-                    className={`drill-card ${state === "next" ? "is-next" : ""}`}
-                    onClick={() => setConsent()}
-                  >
-                    <span className="relative block h-36 overflow-hidden border-b-2 border-edge">
-                      <RoomArt id={drill.id} />
-                    </span>
-                    <span className="flex flex-1 flex-col px-4 pt-4 pb-5">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className={`drill-num is-${state}`}>{String(drill.number).padStart(2, "0")}</span>
-                        <StateChip state={state} />
-                      </span>
-                      <span className="display mt-3 text-xl leading-tight font-extrabold">{drill.title}</span>
-                      <span className="mt-1.5 block text-[15px] leading-snug text-muted">{drill.brief}</span>
-                      <span className="mt-auto flex flex-wrap gap-2 pt-4">
-                        {drill.surfaces.map((surface) => {
-                          const Icon = SURFACE_ICON[surface];
-                          return (
-                            <span key={surface} className="chip chip-open">
-                              <Icon size={13} aria-hidden="true" />
-                              {SURFACE_WORD[surface]}
-                            </span>
-                          );
-                        })}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        <section className="mx-auto w-full max-w-6xl px-4 pt-16 lg:px-8" aria-labelledby="more-title">
-          <p className="eyebrow">After the drills</p>
-          <h2 id="more-title" className="mt-2 text-3xl sm:text-4xl">
-            Two more rooms and a toolkit.
-          </h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            <Extra
-              href="/call"
-              icon={PhoneCall}
-              title="Live call"
-              text="A fake caller talks back. Hang up before you give anything away."
-              status={!mounted || extras.call === null ? "Not tried yet" : extras.call ? "You stayed safe" : "You got caught"}
-            />
-            <Extra
-              href="/protect"
-              icon={Lock}
-              title="Lock your WhatsApp"
-              text="Four quick steps that stop an account takeover before anyone tries."
-              status={`${protectDone} of 4 steps done`}
-            />
-            <Extra
-              href="/toolkit"
-              icon={ScanSearch}
-              title="Check a message"
-              text="Paste a text you got and see its warning signs. It never leaves your phone."
-              status="Plus the six rules and the report lines"
-            />
-          </div>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+          <p className="px-1 pb-2 text-sm text-muted">
+            Training only. CloScam is not a bank, a network or an authority.{" "}
+            <Link href="/credits" className="font-medium text-green underline">
+              Credits
+            </Link>
+          </p>
+        </div>
+      </div>
+    </PageShell>
   );
 }
 
-function Stat({ value, label, prefix = "", suffix = "" }: { value: number; label: string; prefix?: string; suffix?: string }) {
+function LevelMap({
+  drills,
+  results,
+  nextId,
+}: {
+  drills: HomeDrill[];
+  results: Record<string, { correct: boolean; secondsLeft?: number; hint?: boolean; at: string }>;
+  nextId: string | null;
+}) {
+  const height = drills.length * ROW;
+  const points = drills.map((_, index) => `${ZIGZAG[index % ZIGZAG.length]},${index * ROW + 40}`).join(" ");
   return (
-    <p>
-      <span className="display block text-4xl font-extrabold tracking-tight text-sun sm:text-5xl">
-        {prefix}
-        <CountUp to={value} />
-        {suffix}
+    <ol className="relative mt-2" style={{ height }}>
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        viewBox={`0 0 100 ${height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <polyline points={points} className="level-dots" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {drills.map((drill, index) => {
+        const result = results[drill.id];
+        const state = result ? (result.correct ? "safe" : "caught") : drill.id === nextId ? "next" : "open";
+        const stars = starsFor(result as never);
+        const x = ZIGZAG[index % ZIGZAG.length];
+        return (
+          <li
+            key={drill.id}
+            className="absolute flex w-[140px] -translate-x-1/2 flex-col items-center text-center"
+            style={{ left: `${x}%`, top: index * ROW + (state === "next" ? 0 : 6) }}
+          >
+            <Link
+              href={`/drills/${drill.id}`}
+              className={`level-node is-${state}`}
+              onClick={() => setConsent()}
+              aria-label={`Level ${drill.number}: ${drill.title}. ${
+                state === "safe" ? `Stayed safe, ${stars} stars` : state === "caught" ? "Got caught" : state === "next" ? "Up next" : "Not played"
+              }`}
+            >
+              {state === "safe" ? (
+                <Check size={30} strokeWidth={3} aria-hidden="true" />
+              ) : state === "caught" ? (
+                <X size={30} strokeWidth={3} aria-hidden="true" />
+              ) : (
+                drill.number
+              )}
+            </Link>
+            <span className="mt-2 flex h-4 items-center gap-0.5 rounded-md bg-card px-1" aria-hidden="true">
+              {result
+                ? [0, 1, 2].map((i) => (
+                    <Star key={i} size={14} className={i < stars ? "fill-sun text-sun" : "text-[#c7d4d1]"} />
+                  ))
+                : null}
+            </span>
+            <span className="mt-0.5 rounded-md bg-card px-1.5 text-[13px] leading-tight font-semibold">{drill.title}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function MiniStat({ icon: Icon, value, label }: { icon: LucideIcon; value: string; label: string }) {
+  return (
+    <p className="rounded-2xl bg-white/10 px-2 py-2.5">
+      <span className="game flex items-center justify-center gap-1.5 text-lg">
+        <Icon size={15} className="text-sun" aria-hidden="true" />
+        {value}
       </span>
-      <span className="mt-2 block text-sm text-muted">{label}</span>
+      <span className="block text-xs text-[#b9dcd4]">{label}</span>
     </p>
   );
 }
 
-function StateChip({ state }: { state: "safe" | "caught" | "next" | "open" }) {
-  if (state === "safe") return <span className="chip chip-safe">Stayed safe</span>;
-  if (state === "caught") return <span className="chip chip-caught">Got caught</span>;
-  if (state === "next") return <span className="chip chip-next">Up next</span>;
-  return null;
+function Rule({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
+  return (
+    <li className="flex gap-3">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint-2 text-green">
+        <Icon size={20} aria-hidden="true" />
+      </span>
+      <span>
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-[15px] leading-snug text-muted">{text}</span>
+      </span>
+    </li>
+  );
 }
 
-function Extra({
+function Bonus({
   href,
   icon: Icon,
   title,
   text,
-  status,
+  state,
 }: {
   href: string;
   icon: LucideIcon;
   title: string;
   text: string;
-  status: string;
+  state: "open" | "safe" | "caught";
 }) {
   return (
-    <Link href={href} className="drill-card px-5 py-5" onClick={() => setConsent()}>
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-edge bg-sun">
-        <Icon size={20} aria-hidden="true" />
+    <Link href={href} className="lift flex gap-4 px-4 py-4 transition-transform hover:-translate-y-0.5" onClick={() => setConsent()}>
+      <span
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+          state === "safe" ? "bg-green text-white" : state === "caught" ? "bg-danger text-white" : "bg-sun-wash text-[#8a6100]"
+        }`}
+      >
+        {state === "safe" ? <Check size={22} strokeWidth={3} aria-hidden="true" /> : <Icon size={22} aria-hidden="true" />}
       </span>
-      <span className="display mt-4 text-xl font-extrabold">{title}</span>
-      <span className="mt-1 block text-muted">{text}</span>
-      <span className="mt-4 text-sm font-bold">{status}</span>
+      <span className="min-w-0">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-[15px] leading-snug text-muted">{text}</span>
+        <span className="game mt-1.5 inline-flex items-center gap-1 text-sm text-green">
+          <Zap size={14} className="fill-sun text-sun" aria-hidden="true" />
+          {state === "safe" ? "Cleared" : state === "caught" ? "Try again" : `+${BONUS_POINTS} XP`}
+        </span>
+      </span>
     </Link>
+  );
+}
+
+function WhyItMatters({ headingId = "why-title" }: { headingId?: string }) {
+  return (
+    <>
+      <h2 id={headingId} className="text-lg font-bold">
+        Why practise this
+      </h2>
+      <ul className="mt-3 grid gap-3">
+        {STATS.map((stat) => (
+          <li key={stat.value} className="flex items-baseline gap-3">
+            <span className="game w-[88px] shrink-0 text-xl text-green">{stat.value}</span>
+            <span className="text-[15px] leading-snug text-muted">{stat.label}</span>
+          </li>
+        ))}
+      </ul>
+      <Link href="/toolkit#sources" className="mt-3 inline-block text-sm font-medium text-green underline">
+        Where these numbers come from
+      </Link>
+    </>
   );
 }

@@ -1,28 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
-import { SiteFooter } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Credits",
 };
 
 const ITEMS = [
-  { name: "Bricolage Grotesque", by: "Mathieu Triay", license: "SIL Open Font License", href: "https://fonts.google.com/specimen/Bricolage+Grotesque" },
-  { name: "Figtree", by: "Erik Kennedy", license: "SIL Open Font License", href: "https://fonts.google.com/specimen/Figtree" },
-  { name: "JetBrains Mono", by: "JetBrains", license: "SIL Open Font License", href: "https://www.jetbrains.com/lp/mono/" },
+  { name: "Outfit", by: "Rodrigo Fuenzalida", license: "SIL Open Font License", href: "https://fonts.google.com/specimen/Outfit" },
+  { name: "Space Grotesk", by: "Florian Karsten", license: "SIL Open Font License", href: "https://fonts.google.com/specimen/Space+Grotesk" },
   { name: "Lucide icons", by: "the Lucide contributors", license: "ISC License", href: "https://lucide.dev" },
 ];
 
 export default function CreditsPage() {
   return (
     <PageShell>
-      <p className="eyebrow">Credits</p>
-      <h1 className="mt-2">Made with open tools</h1>
+      <p className="sticker mt-2">Credits</p>
+      <h1 className="mt-3 text-[30px] font-bold">Made with open tools</h1>
       <ul className="mt-6 grid gap-3">
         {ITEMS.map((item) => (
-          <li key={item.name} className="lift-soft px-4 py-3">
-            <a className="font-bold underline" href={item.href}>
+          <li key={item.name} className="lift px-4 py-3">
+            <a className="font-semibold text-green underline" href={item.href}>
               {item.name}
             </a>
             <span className="block text-sm text-muted">
@@ -42,7 +40,6 @@ export default function CreditsPage() {
           Back home
         </Link>
       </p>
-      <SiteFooter />
     </PageShell>
   );
 }

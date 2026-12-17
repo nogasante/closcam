@@ -3,7 +3,7 @@ import { ScoreView } from "@/components/ScoreView";
 import { getScenarios } from "@/lib/scenarios";
 
 export const metadata: Metadata = {
-  title: "Your practice score",
+  title: "Your trophies",
 };
 
 export default function ScorePage() {

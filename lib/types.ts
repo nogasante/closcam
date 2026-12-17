@@ -93,6 +93,10 @@ export type ScenarioFile = {
 export type DrillResult = {
   correct: boolean;
   at: string;
+  /** Seconds left on the level clock when the first answer was given. */
+  secondsLeft?: number;
+  /** True when the player opened the hint before answering. */
+  hint?: boolean;
 };
 
 export type Progress = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, Phone, PhoneOff, Volume2 } from "lucide-react";
+import { Mic, MicOff, Phone, PhoneOff, Timer, Volume2 } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import {
   displayUtterance,
@@ -12,8 +12,7 @@ import {
 } from "@/lib/call/engine";
 import { blip, startRing, stopRing } from "@/lib/live/sound";
 import { recordCall } from "@/lib/storage";
-import { ConsoleFrame, LeaveLink, type FlagEntry } from "@/components/console/ConsoleFrame";
-import { StatusBar } from "@/components/phone/StatusBar";
+import { CloseLevel, ConsoleFrame, type FlagEntry } from "@/components/console/ConsoleFrame";
 
 const OTP = "【WhatsApp】你的验证码是 382-194，请勿告诉他人。";
 
@@ -172,16 +171,12 @@ export function CallRoom() {
 
   return (
     <ConsoleFrame
-      phoneMode
-      kicker="Live call"
+      kicker="Bonus level"
       title="The security call"
       brief="Someone claiming to be PulseLink security says they sent a code to protect your account. The text is in Chinese because the registration was started on a phone set to Chinese. The code is a WhatsApp registration code. Route B is a friend's chat asking you to send that same kind of code."
       objective="Hang up, or refuse. Do not read a code to a caller."
-      pressureLabel="They want the code on this call"
-      pressureLeft={(seconds / 45) * 100}
       flags={flags}
       progress={source ? `Caller line: ${source === "model" ? "model" : "scripted fallback"}.` : "Scripted fallback is always available."}
-      action={<LeaveLink />}
     >
       <div className="mb-3 hidden flex-wrap gap-2 lg:flex">
         {PERSONAS.map((item) => (
@@ -196,13 +191,30 @@ export function CallRoom() {
           </button>
         ))}
       </div>
-      <div className="device flex min-h-dvh flex-col lg:min-h-[680px]">
-        <div className="device-screen relative min-h-0 flex-1 bg-[#0c1220] text-white">
-          <StatusBar />
+      <div className="device flex h-[calc(100dvh-30px)] flex-col lg:h-[min(780px,calc(100dvh-130px))]">
+        <div className="device-screen dark-scope relative bg-[#0c1a1c]">
+          <div className="flex items-center gap-1 px-2 pt-2">
+            <span className="text-[#a9bfbc]">
+              <CloseLevel />
+            </span>
+            <div className="min-w-0 flex-1 px-1">
+              <p className="game text-[11px] tracking-[0.12em] text-[#a9bfbc] uppercase">Bonus level</p>
+              <p className="truncate text-[15px] leading-tight font-semibold">The security call</p>
+            </div>
+            <span className="pill bg-[#18292b] shadow-none" aria-label={`${seconds} seconds before they push for the code`}>
+              <Timer size={16} aria-hidden="true" />
+              {seconds}s
+            </span>
+          </div>
           {!ringing && !active && !ended ? (
-            <div className="flex flex-1 items-center px-4">
-              <button type="button" className="btn btn-primary" onClick={() => setRinging(true)}>
-                Start the incoming call
+            <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
+              <Initials label={callerLabel} />
+              <p className="max-w-xs text-[#a9bfbc]">
+                A caller says they are from security and need a code you just got. Answer, and keep the code to yourself.
+              </p>
+              <button type="button" className="btn btn-play max-w-xs" onClick={() => setRinging(true)}>
+                <Phone size={18} aria-hidden="true" />
+                Start the call
               </button>
             </div>
           ) : null}
@@ -211,13 +223,13 @@ export function CallRoom() {
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="px-4 pt-4 text-center">
                 <Initials label={callerLabel} />
-                <p className="mt-3 text-lg font-extrabold">{callerLabel}</p>
-                <p className="mono mt-1 text-2xl">{clock(callSeconds)}</p>
+                <p className="mt-3 text-lg font-bold">{callerLabel}</p>
+                <p className="game mt-1 text-2xl">{clock(callSeconds)}</p>
                 <Wave on={waiting || speaking} />
               </div>
               <div className="mt-3 flex-1 space-y-2 overflow-y-auto px-3">
                 {persona === "security" ? (
-                  <p className="rounded-2xl bg-white px-3 py-2 text-sm text-[#121a2b]">{OTP}</p>
+                  <p className="rounded-2xl bg-white px-3 py-2 text-sm text-[#12302f]">{OTP}</p>
                 ) : null}
                 {turns.map((turn, index) => (
                   <p key={`${turn.role}-${index}`} className="text-sm leading-snug text-white/90">
@@ -228,7 +240,7 @@ export function CallRoom() {
                 {waiting ? <p className="text-sm text-muted">They are talking.</p> : null}
                 {ended ? (
                   <div className="pt-2">
-                    <p className="text-sm font-extrabold">{ended === "win" ? "You kept the code." : "That code opened the account."}</p>
+                    <p className="text-sm font-bold">{ended === "win" ? "You kept the code." : "That code opened the account."}</p>
                     {persona === "security" ? (
                       <p className="mt-2 text-sm text-muted">
                         The text is Chinese because registration started on a phone set to Chinese. In English it says not to share 382-194.
@@ -266,14 +278,14 @@ export function CallRoom() {
                     <Round icon={muted ? <MicOff size={18} /> : <Mic size={18} />} label={muted ? "Muted" : "Mute"} onClick={() => setMuted((value) => !value)} />
                     <Round icon={<span className="text-sm font-bold">123</span>} label={pad ? "Hide pad" : "Keypad"} onClick={() => setPad((value) => !value)} />
                     <Round icon={<Volume2 size={18} />} label={speaker ? "Speaker on" : "Speaker off"} onClick={() => setSpeaker((value) => !value)} />
-                    <button type="button" className="hw-round flex h-14 w-14 items-center justify-center rounded-full bg-[#e23b3b] text-white" onClick={hangUp} aria-label="Hang up">
+                    <button type="button" className="hw-round flex h-14 w-14 items-center justify-center rounded-full bg-[#e0475b] text-white" onClick={hangUp} aria-label="Hang up">
                       <PhoneOff size={22} />
                     </button>
                   </div>
-                  <button type="submit" className="btn btn-secondary">
+                  <button type="submit" className="btn btn-soft">
                     {listening ? "Listening" : "Send reply"}
                   </button>
-                  <button type="button" className="min-h-11 text-sm" onClick={listen}>
+                  <button type="button" className="min-h-11 text-sm text-[#a9bfbc]" onClick={listen}>
                     Speak instead
                   </button>
                 </form>
@@ -296,7 +308,7 @@ function Initials({ label }: { label: string }) {
   return (
     <span className="relative mx-auto flex h-24 w-24 items-center justify-center">
       <span className="ring-pulse absolute inset-0 rounded-full bg-white/20" />
-      <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#3a55f0] text-2xl font-extrabold text-white">
+      <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#0f5257] text-2xl font-bold text-white">
         {label.slice(0, 1)}
       </span>
     </span>
@@ -336,8 +348,8 @@ function IncomingCall({
     <div className="flex flex-1 flex-col items-center justify-between px-6 py-10">
       <div className="text-center">
         <Initials label={label} />
-        <p className="mt-6 text-2xl font-extrabold">{label}</p>
-        <p className="mono mt-1 text-sm text-muted">+233 24 550 0193</p>
+        <p className="mt-6 text-2xl font-bold">{label}</p>
+        <p className="game mt-1 text-sm text-muted">+233 24 550 0193</p>
         <p className="mt-2 text-sm text-muted">Incoming call</p>
       </div>
       <div className="w-full max-w-xs">
@@ -347,7 +359,7 @@ function IncomingCall({
           </span>
           <button
             type="button"
-            className="hw-round absolute top-1 left-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#3dce7c] text-[#062216]"
+            className="hw-round absolute top-1 left-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#1c9a5f] text-white"
             style={{ transform: `translateX(${x}px)` }}
             aria-label="Answer"
             onPointerDown={(event) => {
